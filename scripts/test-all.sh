@@ -1,12 +1,23 @@
 #!/usr/bin/env bash
-# Every check at once: unit tests, types, and each browser. Build first with `npm run build`.
+# Every check at once: unit tests, types, and each browser in its own process.
+# Build first with `npx astro build`. Extra arguments go to Playwright, e.g. `pages`.
 out=$(mktemp -d)
-npm test --silent > "$out/unit" 2>&1 & a=$!
-npx astro check > "$out/types" 2>&1 & b=$!
-npx playwright test "$@" > "$out/browsers" 2>&1 & c=$!
-wait $a; ra=$?; wait $b; rb=$?; wait $c; rc=$?
-grep -E "^(✖|ℹ (pass|fail))" "$out/unit"
-grep -E "error|- [0-9]+ (errors|warnings)" "$out/types"
-grep -vE "^\[[0-9]+/|^$" "$out/browsers" | tail -${LINES_MAX:-60}
-echo "unit $ra, types $rb, browsers $rc"
-exit $((ra | rb | rc))
+declare -A pid
+npm test --silent > "$out/unit" 2>&1 & pid[unit]=$!
+npx astro check > "$out/types" 2>&1 & pid[types]=$!
+for b in chrome phone firefox webkit; do
+  npx playwright test --project=$b --workers=3 --output="test-results/$b" "$@" > "$out/$b" 2>&1 & pid[$b]=$!
+done
+bad=0
+for k in unit types chrome phone firefox webkit; do
+  wait "${pid[$k]}"; code=$?
+  bad=$((bad | code))
+  case $k in
+    unit) line=$(grep -E "^ℹ (pass|fail)" "$out/$k" | tr '\n' ' ') ;;
+    types) line=$(grep -E "^- [0-9]+ (errors|warnings)" "$out/$k" | tr '\n' ' ') ;;
+    *) line=$(grep -E "^ +[0-9]+ (passed|failed|flaky|skipped)" "$out/$k" | tr '\n' ' ') ;;
+  esac
+  echo "$k: exit $code  $line"
+  [ $code -ne 0 ] && grep -vE "^\[[0-9]+/|^$" "$out/$k" | head -${LINES_MAX:-45}
+done
+exit $bad

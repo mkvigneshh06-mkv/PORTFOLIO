@@ -38,7 +38,7 @@
 .js .home .stage {
   position: fixed;
   z-index: 1;
-  inset: 68px 0 var(--sill-h, 230px);
+  inset: 68px 0 calc(var(--sill-h, 204px) + 26px);
   align-items: center;
   padding-block: 0;
   pointer-events: none;

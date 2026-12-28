@@ -3,7 +3,7 @@ import Skyline from './Skyline.astro';
 import '../styles/scene.css';
 ---
 
-<div class="scene" id="scene" aria-hidden="true">
+<div class="scene" id="scene" aria-hidden="true" transition:persist="scene">
   <Skyline />
   <canvas id="sky"></canvas>
 </div>

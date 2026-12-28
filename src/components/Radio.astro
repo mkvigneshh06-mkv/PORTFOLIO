@@ -11,7 +11,7 @@ const labels = [88, 92, 96, 100, 104];
 const ribs = Array.from({ length: 48 }, (_, i) => (i * 360) / 48);
 ---
 
-<footer class="sill" id="sill">
+<footer class="sill" id="sill" transition:persist="radio">
   <div class="radio" id="radio">
     <svg class="aerial needs-js" viewBox="0 0 60 140" aria-hidden="true">
       <g stroke-linecap="round">
@@ -25,6 +25,7 @@ const ribs = Array.from({ length: 48 }, (_, i) => (i * 360) / 48);
     <div class="shell" aria-hidden="true"></div>
     <div class="grille needs-js" aria-hidden="true"></div>
     <div class="tuner">
+      <p class="mhz needs-js" id="mhz" aria-hidden="true">88.0</p>
       <div class="dial needs-js" id="dial">
         <svg class="ticks" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true">
           {
@@ -77,4 +78,4 @@ const ribs = Array.from({ length: 48 }, (_, i) => (i * 360) / 48);
     </div>
   </div>
 </footer>
-<p class="hush" role="status" id="announce"></p>
+<p class="hush" role="status" id="announce" transition:persist="announce"></p>

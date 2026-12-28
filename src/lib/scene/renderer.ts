@@ -226,7 +226,7 @@ export function createScene(canvas: HTMLCanvasElement, tuner: Tuner): Scene {
     g.fillStyle = lamp;
     g.fillRect(0, base - 460, W, 470);
 
-    if (s.signal < 0.98 && mode === 'home') {
+    if (s.signal < 0.98) {
       g.globalAlpha = (1 - s.signal) * 0.34;
       g.fillStyle = g.createPattern(noise[dt ? Math.floor((now / 1000) * STATIC_FPS) % 3 : 0], 'repeat')!;
       g.fillRect(0, 0, W, base);

@@ -12,10 +12,12 @@ export function bindRadio(tuner: Tuner): void {
   const radio = $<HTMLElement>('#radio');
   const tune = $<HTMLInputElement>('#tune');
   const knob = $<HTMLElement>('#knob');
+  const mhz = $<HTMLElement>('#mhz');
 
   tuner.subscribe((s) => {
     tune.value = String(s.freq);
     tune.setAttribute('aria-valuetext', spoken(s));
+    mhz.textContent = s.freq.toFixed(1);
     radio.style.setProperty('--at', String((s.freq - 86) / 22));
     radio.style.setProperty('--turn', `${(s.freq - 97) * DEG_PER_MHZ}deg`);
     radio.style.setProperty('--signal', s.signal.toFixed(3));

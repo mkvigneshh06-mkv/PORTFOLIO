@@ -3,10 +3,10 @@ import { stations } from '../tuning/stations.ts';
 import { bindScroll } from '../tuning/scroll-sync.ts';
 import { spoken } from './radio.ts';
 
-const presetLinks = () => [...document.querySelectorAll<HTMLAnchorElement>('#presets a')];
+export const presetLinks = () => [...document.querySelectorAll<HTMLAnchorElement>('#presets a')];
 
 /** Everything that only happens on the tuning view. Returns a function that undoes it. */
-export function bindHome(tuner: Tuner): () => void {
+export function bindHome(tuner: Tuner, keepScroll: boolean): () => void {
   const cards = [...document.querySelectorAll<HTMLElement>('[data-card]')];
   const lost = document.querySelector<HTMLElement>('#lost')!;
   const announce = document.querySelector<HTMLElement>('#announce')!;
@@ -25,7 +25,7 @@ export function bindHome(tuner: Tuner): () => void {
       else a.removeAttribute('aria-current');
     }
   });
-  const stopScroll = bindScroll(tuner, document.querySelector<HTMLElement>('#run')!);
+  const stopScroll = bindScroll(tuner, document.querySelector<HTMLElement>('#run')!, keepScroll);
 
   for (const a of presets) {
     a.addEventListener(

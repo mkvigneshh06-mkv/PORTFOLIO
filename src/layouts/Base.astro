@@ -2,6 +2,8 @@
 import '../styles/tokens.css';
 import '../styles/base.css';
 import '../styles/radio.css';
+import '../styles/station.css';
+import { ClientRouter } from 'astro:transitions';
 import Scene from '../components/Scene.astro';
 import Header from '../components/Header.astro';
 import Radio from '../components/Radio.astro';
@@ -21,7 +23,7 @@ const share = new URL('/og.png', Astro.site);
 ---
 
 <!doctype html>
-<html lang="en" data-view={view} data-station={station}>
+<html lang="en" transition:animate="none" data-view={view} data-station={station}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -48,7 +50,10 @@ const share = new URL('/og.png', Astro.site);
     <link rel="preload" href="/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin />
     <script is:inline>
       document.documentElement.classList.add('js');
+      // Mark the next page before it goes in, so it has its full height when the scroll is restored.
+      document.addEventListener('astro:before-swap', (e) => e.newDocument.documentElement.classList.add('js'));
     </script>
+    <ClientRouter fallback="swap" />
     <slot name="head" />
   </head>
   <body>

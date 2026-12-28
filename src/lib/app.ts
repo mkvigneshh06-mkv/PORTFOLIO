@@ -1,8 +1,11 @@
+/** Starts the radio once, then re-binds the page around it after every navigation. */
+import { mainStations } from './tuning/stations.ts';
 import { createTuner } from './tuning/tuner.ts';
-import { bindRadio } from './ui/radio.ts';
-import { bindHome } from './ui/home.ts';
 import type { Scene } from './scene/renderer.ts';
+import { bindHome, presetLinks } from './ui/home.ts';
+import { bindRadio } from './ui/radio.ts';
 
+const root = document.documentElement;
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
 export const tuner = createTuner({
@@ -15,17 +18,67 @@ export const tuner = createTuner({
     return () => clearTimeout(id);
   },
 });
-
 bindRadio(tuner);
 
-// The card area ends where the radio begins, whatever size the radio is.
-const sill = document.querySelector<HTMLElement>('#sill')!;
-new ResizeObserver(() => document.documentElement.style.setProperty('--sill-h', `${sill.offsetHeight + 26}px`)).observe(sill);
-
-if (document.documentElement.dataset.view === 'home') bindHome(tuner);
-document.documentElement.dataset.ready = '';
+/** Where the 404 page sits: nothing broadcasts here. */
+const DEAD_AIR = 103.5;
 
 let scene: Scene | null = null;
+let unbind: () => void = () => {};
+let visits = 0;
+let direction = 'load';
+
+const sill = document.querySelector<HTMLElement>('#sill')!;
+const measureSill = () => root.style.setProperty('--sill-h', `${sill.offsetHeight}px`);
+new ResizeObserver(measureSill).observe(sill);
+
+function bindStation(id: string) {
+  tuner.stop();
+  const to = mainStations.find((s) => s.id === id)?.f ?? DEAD_AIR;
+  if (visits === 0) tuner.set(to, 'route');
+  else tuner.glideTo(to, 'route');
+  for (const a of presetLinks()) {
+    if (a.dataset.preset === id) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  }
+  document.querySelector<HTMLElement>('[data-copy]')?.addEventListener('click', async (e) => {
+    const said = document.querySelector<HTMLElement>('[data-copied]')!;
+    try {
+      await navigator.clipboard.writeText((e.currentTarget as HTMLElement).dataset.copy!);
+      said.textContent = 'Copied.';
+    } catch {
+      said.textContent = 'Your browser blocked copying. Select the address above instead.';
+    }
+  });
+}
+
+function bindPage() {
+  const home = root.dataset.view === 'home';
+  const back = direction === 'traverse' || (visits === 0 && scrollY > 2);
+  if (home) unbind = bindHome(tuner, back);
+  else bindStation(root.dataset.station!);
+  scene?.setMode(home ? 'home' : 'page');
+  if (visits++ > 0 && !location.hash) {
+    const target = home ? '[data-card]:not([hidden]) .key' : 'h1';
+    document.querySelector<HTMLElement>(target)?.focus({ preventScroll: true });
+  }
+  root.dataset.ready = '';
+}
+
+document.addEventListener('astro:before-preparation', (e) => {
+  direction = (e as Event & { navigationType: string }).navigationType;
+});
+document.addEventListener('astro:before-swap', () => {
+  unbind();
+  unbind = () => {};
+});
+// The swap clears everything we wrote on <html>, so write it again before the new page is painted.
+document.addEventListener('astro:after-swap', () => {
+  measureSill();
+  scene?.relight();
+  scene?.setMode(root.dataset.view === 'home' ? 'home' : 'page');
+});
+document.addEventListener('astro:page-load', bindPage);
 
 /** Places where a pointer means something else than touching the window. */
 const furniture = 'a, button, input, .card, .radio, .sheet, .top';

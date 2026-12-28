@@ -6,8 +6,10 @@ import { freqToProgress, progressToFreq } from './tuning.ts';
  *
  * The travel is measured against the tallest viewport (100lvh), not innerHeight.
  * A phone's address bar changes innerHeight mid-scroll, and that must not retune the radio.
+ *
+ * `keepScroll` is for Back and refresh: the browser has put the scroll back, so the dial follows it.
  */
-export function bindScroll(tuner: Tuner, run: HTMLElement): () => void {
+export function bindScroll(tuner: Tuner, run: HTMLElement, keepScroll: boolean): () => void {
   const ruler = document.createElement('div');
   ruler.style.cssText = 'position:absolute;top:0;width:0;height:100vh;height:100lvh;visibility:hidden;pointer-events:none';
   document.body.append(ruler);
@@ -33,8 +35,14 @@ export function bindScroll(tuner: Tuner, run: HTMLElement): () => void {
     follow();
   };
 
+  if (keepScroll) {
+    own = scrollY;
+    tuner.set(progressToFreq(scrollY / room), 'route');
+  }
+  let first = keepScroll;
   const stop = tuner.subscribe((s) => {
-    if (s.input !== 'scroll') follow();
+    if (s.input !== 'scroll' && !first) follow();
+    first = false;
   });
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('resize', onResize);
