@@ -32,11 +32,17 @@ export function createSound(tuner: Tuner, say: (text: string) => void): Sound {
   let waiting = recall();
 
   const load = () =>
-    (loading ??= import('../audio/engine.ts').then(({ createEngine }) => {
-      engine = createEngine(paint);
-      tuner.subscribe(engine.follow);
-      return engine;
-    }));
+    (loading ??= import('../audio/engine.ts').then(
+      ({ createEngine }) => {
+        engine = createEngine(paint);
+        tuner.subscribe(engine.follow);
+        return engine;
+      },
+      (failed) => {
+        loading = null;
+        throw failed;
+      },
+    ));
 
   function paint() {
     const on = engine?.state() === 'on';
@@ -48,7 +54,11 @@ export function createSound(tuner: Tuner, say: (text: string) => void): Sound {
 
   async function turn(on: boolean, asked: boolean) {
     waiting = false;
-    const e = engine ?? (await load());
+    const e = engine ?? (await load().catch(() => null));
+    if (!e) {
+      if (asked) say('The sound didn’t load. Reload the page to try again.');
+      return;
+    }
     if (!on) {
       remember(false);
       return e.disable();
@@ -64,5 +74,5 @@ export function createSound(tuner: Tuner, say: (text: string) => void): Sound {
     else if (waiting) turn(true, false);
   });
 
-  return { paint, prepare: () => void load(), engine: () => engine };
+  return { paint, prepare: () => void load().catch(() => {}), engine: () => engine };
 }

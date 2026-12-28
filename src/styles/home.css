@@ -44,6 +44,10 @@
   pointer-events: auto;
   opacity: var(--signal, 1);
 }
+/* Until the script knows the station, show the first card alone instead of all of them in a pile. */
+.js:not([data-tuned]) .home .stage > :not(:first-child) {
+  display: none;
+}
 .js .home .lost {
   justify-self: center;
   opacity: 1;

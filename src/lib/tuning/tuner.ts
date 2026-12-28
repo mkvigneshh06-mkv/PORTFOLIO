@@ -1,5 +1,5 @@
 import type { Station } from './stations.ts';
-import { clampFreq, driftTarget, strongest } from './tuning.ts';
+import { clampFreq, settleTarget, strongest } from './tuning.ts';
 
 export type Input = 'scroll' | 'dial' | 'knob' | 'preset' | 'key' | 'route' | 'drift';
 
@@ -30,6 +30,8 @@ export interface Tuner {
   release(): void;
   /** Cancel any glide or drift in progress. */
   stop(): void;
+  /** Leave static for the nearest station, unless a glide is already on its way somewhere. */
+  land(): void;
   subscribe(fn: (s: TunerState) => void): () => void;
 }
 
@@ -41,6 +43,8 @@ export function createTuner(env: TunerEnv, start = 88): Tuner {
   let frame: number | null = null;
   let cancelDrift: (() => void) | null = null;
   let held = false;
+  /** Which way the visitor last moved: 1 up, -1 down. */
+  let dir = 0;
 
   function stop() {
     if (frame !== null) env.caf(frame);
@@ -56,16 +60,18 @@ export function createTuner(env: TunerEnv, start = 88): Tuner {
     for (const fn of listeners) fn(state);
   }
 
-  function settle() {
-    const target = driftTarget(state.freq);
+  function settle(towards = 0) {
+    const target = settleTarget(state.freq, towards);
     if (target !== state.freq) glide(target, 'drift');
   }
 
-  /** Scrolling settles into a station fully. Keys only leave static, so slow presses can escape. */
+  /** Slow, small moves must be able to leave a station, so nothing settles while it can still be heard clearly. */
   function driftLater(input: Input) {
     if (held || (input !== 'scroll' && input !== 'key')) return;
-    if (input === 'scroll' ? state.signal > 0.98 : state.signal > 0) return;
-    cancelDrift = env.later(settle, IDLE[input]);
+    const leaving = state.station !== null && (state.station.f - state.freq) * dir < 0;
+    const clear = input === 'key' ? state.signal > 0 : state.signal > (leaving ? 0.5 : 0.98);
+    if (clear) return;
+    cancelDrift = env.later(() => settle(dir), IDLE[input]);
   }
 
   function glide(f: number, input: Input) {
@@ -87,6 +93,7 @@ export function createTuner(env: TunerEnv, start = 88): Tuner {
     get: () => state,
     set(f, input) {
       stop();
+      dir = Math.sign(clampFreq(f) - state.freq) || dir;
       write(f, input);
       driftLater(input);
     },
@@ -100,6 +107,9 @@ export function createTuner(env: TunerEnv, start = 88): Tuner {
       settle();
     },
     stop,
+    land() {
+      if (frame === null && state.signal <= 0.98) settle();
+    },
     subscribe(fn) {
       listeners.add(fn);
       fn(state);

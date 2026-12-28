@@ -29,6 +29,8 @@ export function createEngine(onChange: () => void): AudioEngine {
   let id: string | null = null;
   let song: Arrangement = arrangement('about');
   let channel: Channel | null = null;
+  /** The visitor's last word, which can come before the browser is ready to play. */
+  let wanted = false;
   let pattern: boolean[][] | null = null;
   let caught = true;
 
@@ -99,6 +101,21 @@ export function createEngine(onChange: () => void): AudioEngine {
   }
 
   const running = () => ctx?.state === 'running';
+  function begin() {
+    on = true;
+    blocked = false;
+    mix.master.cancelScheduledValues(ctx!.currentTime);
+    mix.master.setTargetAtTime(1, ctx!.currentTime, 0.35);
+    if (tuned) apply(tuned);
+    tick();
+    clearInterval(timer);
+    timer = window.setInterval(tick, EVERY);
+  }
+  /** A speaker can take seconds to wake up. If the visitor still wants sound by then, start. */
+  function onState() {
+    if (running() && wanted && !on) begin();
+    onChange();
+  }
   function onHidden() {
     if (!ctx || !on) return;
     // Leaving the page also counts as hiding it, and the browser may refuse mid-way. That's fine.
@@ -108,29 +125,27 @@ export function createEngine(onChange: () => void): AudioEngine {
   return {
     async enable() {
       if (!window.AudioContext) return false;
+      wanted = true;
       if (!ctx) {
         ctx = new AudioContext({ latencyHint: 'playback' });
         mix = createMixer(ctx);
         mix.master.value = 0;
-        ctx.addEventListener('statechange', onChange);
+        ctx.addEventListener('statechange', onState);
         document.addEventListener('visibilitychange', onHidden);
       }
       // A blocked browser leaves resume() waiting forever, so don't wait on it alone.
-      await Promise.race([ctx.resume(), new Promise((r) => setTimeout(r, 800))]);
-      blocked = !running();
-      on = !blocked;
-      if (on) {
-        mix.master.cancelScheduledValues(ctx.currentTime);
-        mix.master.setTargetAtTime(1, ctx.currentTime, 0.35);
-        if (tuned) apply(tuned);
-        tick();
-        clearInterval(timer);
-        timer = window.setInterval(tick, EVERY);
+      await Promise.race([ctx.resume(), new Promise((r) => setTimeout(r, 2500))]);
+      if (!wanted) return false;
+      if (running()) begin();
+      else {
+        on = false;
+        blocked = true;
       }
       onChange();
       return on;
     },
     async disable() {
+      wanted = false;
       if (!ctx || !on) return;
       on = false;
       onChange();
@@ -153,6 +168,7 @@ export function createEngine(onChange: () => void): AudioEngine {
       const now = ahead.filter((a) => a.time <= ctx!.currentTime).at(-1);
       return now ? now.pos % 16 : -1;
     },
-    state: () => (on ? 'on' : blocked ? 'blocked' : 'off'),
+    // The device can stop the sound by itself, for a phone call say. A hidden tab is only resting.
+    state: () => (on && (running() || document.hidden) ? 'on' : blocked ? 'blocked' : 'off'),
   };
 }

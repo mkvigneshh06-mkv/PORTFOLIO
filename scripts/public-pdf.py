@@ -8,7 +8,9 @@ Needs PyMuPDF (pip install pymupdf) and the Carlito font the resume is set in
 """
 import hashlib
 import re
+import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 import pymupdf
@@ -52,7 +54,7 @@ def problems(path):
     return found
 
 
-def make(src, font_file):
+def make(src, font_file, out):
     doc = pymupdf.open(src)
     page = doc[0]
     lines = [l for b in page.get_text("dict")["blocks"] for l in b.get("lines", [])]
@@ -87,8 +89,7 @@ def make(src, font_file):
     doc.subset_fonts()
     doc.set_metadata({"title": "M K Vignesh - Resume", "author": "M K Vignesh"})
     doc.del_xml_metadata()
-    OUT.parent.mkdir(exist_ok=True)
-    doc.save(OUT, garbage=4, deflate=True, clean=True)
+    doc.save(out, garbage=4, deflate=True, clean=True)
 
 
 if __name__ == "__main__":
@@ -97,9 +98,17 @@ if __name__ == "__main__":
         sys.exit(__doc__)
     target = args[1]
     if args[0] == "make":
-        make(args[1], args[2])
+        # Checked in a private place first, so an unclean copy never reaches the public folder.
+        with tempfile.TemporaryDirectory() as folder:
+            draft = Path(folder) / "resume.pdf"
+            make(args[1], args[2], draft)
+            found = problems(draft)
+            if not found:
+                OUT.parent.mkdir(exist_ok=True)
+                shutil.copyfile(draft, OUT)
         target = OUT
-    found = problems(target)
+    else:
+        found = problems(target)
     print("\n".join(f"FOUND: {f}" for f in found) or f"clean: {target}")
     if not found and Path(target).resolve() == OUT:
         (ROOT / "scripts" / "public-pdf.sha256").write_text(hashlib.sha256(OUT.read_bytes()).hexdigest() + "\n")

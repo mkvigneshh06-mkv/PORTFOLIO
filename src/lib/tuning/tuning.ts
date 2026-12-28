@@ -50,6 +50,16 @@ const nearestMain = (f: number) =>
 /** Where the radio settles if you let go at `f`. */
 export const driftTarget = (f: number) => (strongest(f).station ?? nearestMain(f)).f;
 
+/**
+ * Where the radio settles after someone pauses in static. It never undoes their last move:
+ * if the nearest station is behind them, it carries on to the next one.
+ */
+export function settleTarget(f: number, dir: number): number {
+  const near = driftTarget(f);
+  if (!dir || (near - f) * dir >= 0) return near;
+  return stepStation(f, dir > 0 ? 1 : -1);
+}
+
 export function stepStation(f: number, dir: 1 | -1): number {
   const ahead = mainStations.filter((s) => (s.f - f) * dir > 0.05);
   if (!ahead.length) return dir > 0 ? mainStations.at(-1)!.f : mainStations[0].f;

@@ -71,7 +71,7 @@ export const studies: Study[] = [
       'Financial contagion is trouble that spreads from one company or market to others. A graph neural network learns from how things are connected.',
     facts: [
       {
-        text: 'I applied graph neural networks to analyse and detect contagion between companies on the exchange.',
+        text: 'I applied graph neural networks to analyse and detect financial contagion in the exchange.',
         source: 'brief',
       },
       {

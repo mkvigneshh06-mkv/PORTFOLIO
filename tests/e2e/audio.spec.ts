@@ -117,5 +117,5 @@ test('if the browser has no audio, the switch says so and stays off', async ({ p
   await ready(page);
   await sound(page).click();
   await expect(sound(page)).not.toBeChecked();
-  await expect(page.locator('#announce')).toContainText('Sound isn’t available in this browser.');
+  await expect(page.getByText('Sound isn’t available in this browser.')).toBeInViewport();
 });

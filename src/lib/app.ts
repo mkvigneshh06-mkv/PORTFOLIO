@@ -2,7 +2,7 @@
 import { mainStations } from './tuning/stations.ts';
 import { createTuner } from './tuning/tuner.ts';
 import type { Scene } from './scene/renderer.ts';
-import { bindHome, presetLinks } from './ui/home.ts';
+import { bindHome, presetLinks, showCard } from './ui/home.ts';
 import { bindRadio } from './ui/radio.ts';
 import { createSound } from './ui/sound.ts';
 
@@ -21,8 +21,14 @@ export const tuner = createTuner({
 });
 bindRadio(tuner);
 
-const announce = document.querySelector<HTMLElement>('#announce')!;
-export const sound = createSound(tuner, (text) => (announce.textContent = text));
+/** Said aloud and shown under the header, then cleared. */
+const notice = document.querySelector<HTMLElement>('#notice')!;
+let clearNotice = 0;
+export const sound = createSound(tuner, (text) => {
+  notice.textContent = text;
+  clearTimeout(clearNotice);
+  clearNotice = window.setTimeout(() => (notice.textContent = ''), 8000);
+});
 
 /** Where the 404 page sits: nothing broadcasts here. */
 const DEAD_AIR = 103.5;
@@ -31,6 +37,8 @@ let scene: Scene | null = null;
 let discoveries: typeof import('./ui/discoveries.ts') | null = null;
 let unbind: () => void = () => {};
 let unbindFound: (() => void) | null = null;
+/** Astro can announce the same page twice: after a swap, and again when the browser finishes loading. */
+let bound = false;
 let visits = 0;
 let direction = 'load';
 
@@ -75,15 +83,33 @@ function bindFound() {
   if (!unbindFound && root.dataset.view === 'home' && scene && discoveries) unbindFound = discoveries.bindDiscoveries(tuner, scene, sound);
 }
 
+/** Moves focus to the station's button. Coming from dead air, that means waiting for the station. */
+function focusCard(): () => void {
+  let done = false;
+  const stop = tuner.subscribe(() => {
+    const key = document.querySelector<HTMLElement>('[data-card]:not([hidden]) :is(.key, button, input)');
+    if (done || !key) return;
+    done = true;
+    if (document.activeElement === document.body) key.focus({ preventScroll: true });
+    queueMicrotask(() => stop());
+  });
+  return stop;
+}
+
 function bindPage() {
+  if (bound) return;
+  bound = true;
   const home = root.dataset.view === 'home';
   const back = direction === 'traverse' || (visits === 0 && scrollY > 2);
   if (home) unbind = bindHome(tuner, back);
   else bindStation(root.dataset.station!);
   scene?.setMode(home ? 'home' : 'page');
   if (visits++ > 0 && !location.hash) {
-    const target = home ? '[data-card]:not([hidden]) .key' : 'h1';
-    document.querySelector<HTMLElement>(target)?.focus({ preventScroll: true });
+    if (home) {
+      const [leave, stopWaiting] = [unbind, focusCard()];
+      unbind = () => (stopWaiting(), leave());
+    }
+    else document.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
   }
   bindFound();
   root.dataset.ready = '';
@@ -97,11 +123,13 @@ document.addEventListener('astro:before-swap', () => {
   unbindFound?.();
   unbindFound = null;
   unbind = () => {};
+  bound = false;
 });
 // The swap clears everything we wrote on <html>, so write it again before the new page is painted.
 document.addEventListener('astro:after-swap', () => {
   sound.paint();
   measureSill();
+  if (root.dataset.view === 'home') showCard(tuner.get());
   scene?.relight();
   scene?.setMode(root.dataset.view === 'home' ? 'home' : 'page');
 });

@@ -76,7 +76,7 @@ One room, one window, one radio. The visitor turns the dial and the night moves 
 The mood is late-night synth: lonely but warm. It comes from light and colour. It never borrows an artist's face, logo or lyrics.
 
 **Key Characteristics:**
-- Coral belongs to the radio. Nothing else on the page is coral.
+- Coral belongs to the radio. Only small lit things borrow it: beat pads, the wrist device, selected text.
 - The hour decides the colours, not the page.
 - The radio looks and moves like an object: keys go down, the knob turns, the dial glows.
 - Reading pages are calm. The radio folds into a slim bar and the city waits outside.
@@ -86,7 +86,7 @@ The mood is late-night synth: lonely but warm. It comes from light and colour. I
 Five skies, one radio.
 
 ### Primary
-- **Coral** (#e4543f, lit edge #f47c66, shade #a72f2a): the radio's case, only.
+- **Coral** (#e4543f, lit edge #f47c66, shade #a72f2a): the radio's case, and the few small lit things named above.
 - **Needle red** (#d3122f): the needle on the dial.
 
 ### Secondary
@@ -154,7 +154,7 @@ Corners are 4 to 5px on paper and keys. The radio's case is rounder. Circles are
 ## Do's and Don'ts
 
 ### Do:
-- **Do** keep coral for the radio.
+- **Do** keep coral for the radio and small lit things.
 - **Do** label every sample and illustration.
 - **Do** check new text at 320px wide with the text size doubled.
 

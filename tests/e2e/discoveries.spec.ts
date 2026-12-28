@@ -232,8 +232,10 @@ test('nothing flashes more than three times a second', async ({ page }) => {
 
 test('the hidden stations are wired up once, even when the city loads before the rest of the page', async ({ page }) => {
   // A slow picture holds back the browser's load event, as a slow connection would.
+  let finish = () => {};
+  const held = new Promise<void>((go) => (finish = go));
   await page.route('**/slow.png', async (r) => {
-    await new Promise((go) => setTimeout(go, 2500));
+    await held;
     await r.fulfill({ status: 204 });
   });
   await page.addInitScript(() =>
@@ -245,6 +247,7 @@ test('the hidden stations are wired up once, even when the city loads before the
   await page.goto('/', { waitUntil: 'commit' });
   await drawn(page);
   await expect(page.locator('html[data-ready]')).toHaveCount(0);
+  finish();
   await expect(page.locator('html[data-ready]')).toHaveCount(1);
   await dialTo(page, 90.3, 'blackout');
   await card(page, 'blackout').getByRole('button', { name: 'Lights out' }).click();

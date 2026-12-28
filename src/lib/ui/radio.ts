@@ -47,6 +47,7 @@ export function bindRadio(tuner: Tuner): void {
   for (const end of ['pointerup', 'pointercancel', 'blur']) addEventListener(end, letGo);
   tune.addEventListener('input', () => tuner.set(detent(+tune.value), 'dial'));
   tune.addEventListener('keydown', (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
     const f = tuner.get().freq;
     const nudge: Record<string, number> = { ArrowRight: 0.1, ArrowUp: 0.1, ArrowLeft: -0.1, ArrowDown: -0.1 };
     if (e.key in nudge) tuner.set(f + nudge[e.key], 'key');

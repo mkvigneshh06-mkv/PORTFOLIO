@@ -18,7 +18,7 @@ interface Props {
   unlisted?: boolean;
 }
 const { title, description, view, station, unlisted } = Astro.props;
-const canonical = new URL(Astro.url.pathname.replace(/(index)?\.html$/, '').replace(/(.)\/$/, '$1'), Astro.site);
+const canonical = new URL(`${Astro.url.pathname.replace(/(index)?\.html$/, '').replace(/\/$/, '')}/`, Astro.site);
 const share = new URL('/og.png', Astro.site);
 ---
 
@@ -64,7 +64,7 @@ const share = new URL('/og.png', Astro.site);
     <slot name="head" />
   </head>
   <body>
-    <a class="skip" href="#main">Skip to content</a>
+    <a class="skip" href={view === 'home' ? '#stage' : '#main'}>Skip to content</a>
     <Scene />
     <Header view={view} current={station} />
     <slot />

@@ -1,15 +1,19 @@
 #!/usr/bin/env bash
-# Every check at once: unit tests, types, and each browser in its own process.
+# Every check: unit tests, types, and each browser in its own process.
 # Build first with `npx astro build`. Extra arguments go to Playwright, e.g. `pages`.
 out=$(mktemp -d)
 declare -A pid
 npm test --silent > "$out/unit" 2>&1 & pid[unit]=$!
 npx astro check > "$out/types" 2>&1 & pid[types]=$!
-# The slower browsers get more workers, so all four finish at about the same time.
+# Three browsers run together. WebKit is the heaviest and times out when it shares, so it waits its turn.
 declare -A workers=([chrome]=3 [phone]=3 [firefox]=5 [webkit]=4)
-for b in chrome phone firefox webkit; do
+start() {
+  local b=$1; shift
   npx playwright test --project=$b --workers=${workers[$b]} --output="test-results/$b" "$@" > "$out/$b" 2>&1 & pid[$b]=$!
-done
+}
+for b in chrome phone firefox; do start $b "$@"; done
+wait "${pid[chrome]}" "${pid[phone]}" "${pid[firefox]}"
+start webkit "$@"
 bad=0
 for k in unit types chrome phone firefox webkit; do
   wait "${pid[$k]}"; code=$?

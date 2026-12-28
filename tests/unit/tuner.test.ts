@@ -82,20 +82,20 @@ test('slow arrow presses are not pulled back while a station is audible', () => 
   assert.equal(tuner.get().freq, 88.1);
 });
 
-test('stopping in static drifts to the nearest station', () => {
+test('stopping in static carries on to the next station', () => {
   const { env, run } = clock();
   const tuner = createTuner(env);
   tuner.set(89.6, 'key');
   run(1200);
   assert.equal(tuner.get().freq, 89.6);
   run(3000);
-  assert.equal(tuner.get().freq, 88);
+  assert.equal(tuner.get().freq, 92.5);
 });
 
 test('scrolling to the edge of a station settles into it', () => {
   const { env, run } = clock();
   const tuner = createTuner(env);
-  tuner.set(98.2, 'scroll');
+  tuner.set(96.4, 'scroll');
   run(3000);
   assert.equal(tuner.get().freq, 97.3);
 });
@@ -120,4 +120,45 @@ test('stop() cancels anything pending, for leaving the page', () => {
   assert.ok(idle());
   run(5000);
   assert.equal(tuner.get().freq, 89.6);
+});
+
+test('slow, small scrolls always get somewhere, in both directions', () => {
+  for (const [from, by, to] of [[88, 0.35, 105.9], [105.9, -0.35, 88]] as const) {
+    const { env, run } = clock();
+    const tuner = createTuner(env, from);
+    let last: number = from;
+    for (let i = 0; i < 80 && Math.abs(tuner.get().freq - to) > 0.2; i++) {
+      tuner.set(tuner.get().freq + by, 'scroll');
+      run(1800);
+      assert.ok((tuner.get().freq - last) * Math.sign(by) > 0, `went backwards at ${last}`);
+      last = tuner.get().freq;
+    }
+    assert.ok(Math.abs(tuner.get().freq - to) <= 0.2, `stuck at ${tuner.get().freq}`);
+  }
+});
+
+test('slow arrow presses are not pulled back in static either', () => {
+  const { env, run } = clock();
+  const tuner = createTuner(env);
+  let last = 88;
+  for (let i = 0; i < 60 && tuner.get().freq < 92.5; i++) {
+    tuner.set(tuner.get().freq + 0.1, 'key');
+    run(3000);
+    assert.ok(tuner.get().freq > last);
+    last = tuner.get().freq;
+  }
+  assert.ok(tuner.get().freq >= 92.5);
+});
+
+test('arriving on the radio settles out of static, but lets a glide finish', () => {
+  const { env, run } = clock();
+  const tuner = createTuner(env, 103.5);
+  tuner.land();
+  run(3000);
+  assert.equal(tuner.get().freq, 101.1);
+  tuner.glideTo(88, 'route');
+  run(300);
+  tuner.land();
+  run(3000);
+  assert.equal(tuner.get().freq, 88);
 });

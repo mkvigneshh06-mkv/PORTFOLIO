@@ -49,6 +49,7 @@ function nightShift(card: HTMLElement, tuner: Tuner, sound: Sound) {
   // One Tab stop for the whole grid, then arrow keys. Works for one row of sixteen or four of four.
   const rove = (to: HTMLButtonElement) => pads.forEach((p) => (p.tabIndex = p === to ? 0 : -1));
   beat.addEventListener('keydown', (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
     const from = document.activeElement as HTMLButtonElement;
     const seen = pads.filter((p) => p.offsetParent);
     const at = seen.indexOf(from);
@@ -64,19 +65,34 @@ function nightShift(card: HTMLElement, tuner: Tuner, sound: Sound) {
 
   const pace = 60000 / arrangement('night-shift').bpm / 4;
   let lit = -1;
-  const timer = setInterval(() => {
+  const beatOn = () => {
     const engine = sound.engine();
     engine?.setPattern(pattern);
     const playing = engine?.state() === 'on';
     muted.hidden = playing;
-    if (tuner.get().station?.id !== 'night-shift' || still.matches) return;
+    if (still.matches) return;
     const now = playing ? engine!.step() : Math.floor(performance.now() / pace) % 16;
     if (now === lit) return;
     lit = now;
     pads.forEach((p, i) => p.classList.toggle('now', i % 16 === now));
-  }, 40);
+  };
+  // The light only runs along the grid while someone can see it.
+  let timer = 0;
+  const attend = () => {
+    const seen = tuner.get().station?.id === 'night-shift' && !document.hidden;
+    if (seen === timer > 0) return;
+    clearInterval(timer);
+    timer = seen ? window.setInterval(beatOn, 40) : 0;
+    if (seen) beatOn();
+  };
+  const stopAttending = tuner.subscribe(attend);
+  document.addEventListener('visibilitychange', attend);
   paint();
-  return () => clearInterval(timer);
+  return () => {
+    stopAttending();
+    document.removeEventListener('visibilitychange', attend);
+    clearInterval(timer);
+  };
 }
 
 function spotTheLeak(card: HTMLElement) {
