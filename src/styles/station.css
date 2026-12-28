@@ -603,6 +603,20 @@ main {
     transform: translateY(9vh);
   }
 }
+/* Where the browser's own transitions aren't used, the page still rises and the radio still settles. */
+@media (prefers-reduced-motion: no-preference) {
+  .arriving .sheet {
+    animation: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .arriving .shell {
+    animation: settle 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+@keyframes settle {
+  from {
+    transform: translateY(28px);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
   ::view-transition-old(*),

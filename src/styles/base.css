@@ -223,3 +223,10 @@ html:not(.js) .needs-js {
     scroll-behavior: auto !important;
   }
 }
+
+/* The tuning view's scroll length. Kept here because this file is already loaded on every page:
+   going back restores the scroll at once, and the page must be tall enough by then. */
+.js .home .run {
+  height: 560vh;
+  height: 560lvh;
+}

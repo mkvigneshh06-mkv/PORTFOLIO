@@ -13,6 +13,9 @@ export function bindRadio(tuner: Tuner): void {
   const tune = $<HTMLInputElement>('#tune');
   const knob = $<HTMLElement>('#knob');
   const mhz = $<HTMLElement>('#mhz');
+  const needle = $<HTMLElement>('.needle');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  let caught = true;
 
   tuner.subscribe((s) => {
     tune.value = String(s.freq);
@@ -21,6 +24,10 @@ export function bindRadio(tuner: Tuner): void {
     radio.style.setProperty('--at', String((s.freq - 86) / 22));
     radio.style.setProperty('--turn', `${(s.freq - 97) * DEG_PER_MHZ}deg`);
     radio.style.setProperty('--signal', s.signal.toFixed(3));
+    // The needle settles into a station with a small knock.
+    if (s.signal > 0.98 && !caught && s.input !== 'route' && !still.matches)
+      needle.animate([{ translate: '0' }, { translate: '2.5px' }, { translate: '-1.5px' }, { translate: '0' }], { duration: 190, easing: 'ease-out' });
+    caught = s.signal > 0.98;
   });
 
   const letGo = () => {

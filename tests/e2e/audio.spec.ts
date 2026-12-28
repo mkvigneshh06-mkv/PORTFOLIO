@@ -19,6 +19,13 @@ const spy = (page: Page) =>
 const made = (page: Page) => page.evaluate(() => (window as unknown as Spy).made.map((c) => ({ state: c.state, time: c.currentTime })));
 const sound = (page: Page) => page.getByRole('switch', { name: 'Sound' });
 
+// Playwright's WebKit for Windows is built without Web Audio, so sound can't be tested there. Safari has it.
+test.beforeEach(async ({ page, browserName }, info) => {
+  if (browserName !== 'webkit' || info.title.includes('no audio')) return;
+  await page.goto('/404');
+  test.skip(!(await page.evaluate(() => 'AudioContext' in window)), 'this WebKit has no Web Audio');
+});
+
 test('nothing audio exists until the switch is used', async ({ page }) => {
   await spy(page);
   await ready(page);
@@ -38,10 +45,10 @@ test('one engine plays on across pages and never restarts', async ({ page }) => 
     await page.locator(id === 'about' ? '[data-card=about] .key' : `#presets [data-preset=${id}]`).click();
     await expect(page).toHaveURL(new RegExp(id));
     await expect(sound(page)).toBeChecked();
+    await expect.poll(async () => (await made(page)).at(-1)!.time).toBeGreaterThan(last);
     const all = await made(page);
     expect(all).toHaveLength(1);
     expect(all[0].state).toBe('running');
-    expect(all[0].time).toBeGreaterThan(last);
     last = all[0].time;
   }
 });

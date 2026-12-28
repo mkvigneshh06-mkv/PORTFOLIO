@@ -128,15 +128,27 @@ const ARRANGEMENTS: Record<string, () => Omit<Arrangement, 'events'> & { events:
   /** Quiet enough to leave room for the visitor's own beat. */
   'night-shift': () => ({
     bpm: 92, cutoff: 4200, trim: 1,
-    events: [...pads(0.55), ...bass([[0, 6, 0], [8, 6, 0]], 0.62), ...line(MELODY.filter(([b]) => b < 4), 'lead', 0.4, 0, 0), ...line(ANSWER.filter(([b]) => b >= 4), 'lead', 0.4, 0, 1)],
+    events: [...pads(0.55), ...line(MELODY.filter(([b]) => b < 4), 'lead', 0.4, 0, 0), ...line(ANSWER.filter(([b]) => b >= 4), 'lead', 0.4, 0, 1)],
   }),
   'spot-the-leak': () => ({
     bpm: 92, cutoff: 3000, trim: 1,
     events: [...comp([[4, 3], [12, 3]], 0.4), ...bass([[0, 3, 0], [6, 2, 7], [8, 3, 0]], 0.68), ...arp([0, 2, 3, 1], 4, 0.34, 12, 'bell', 1), ...line(MELODY.filter(([b]) => b % 4 === 0), 'keys', 0.5, 12, 0)],
   }),
 };
+/** The four sounds of the Night Shift's grid. The pitched two follow the chords, so any pattern fits. */
+export const BEAT: { name: string; voice: Voice; vel: number }[] = [
+  { name: 'Kick', voice: 'kick', vel: 0.8 },
+  { name: 'Hat', voice: 'hat', vel: 0.55 },
+  { name: 'Bass', voice: 'bass', vel: 0.8 },
+  { name: 'Bell', voice: 'bell', vel: 0.55 },
+];
+export function beatNote(voice: Voice, bar: number, step: number): number {
+  const chord = chordAt(bar);
+  return voice === 'bass' ? chord.root + (step % 4 === 2 ? 12 : 0) : voice === 'bell' ? chord.notes[(step >> 1) % 4] + 12 : 0;
+}
+
 /** Measured by scripts/render-audio.mjs, so every station lands at about the same loudness. */
-const TRIM: Record<string, number> = { about: 0.71, projects: 0.72, research: 1.08, resume: 1.19, contact: 0.77, blackout: 1.26, 'night-shift': 1.08, 'spot-the-leak': 1.55 };
+const TRIM: Record<string, number> = { about: 0.71, projects: 0.72, research: 1.08, resume: 1.19, contact: 0.77, blackout: 1.26, 'night-shift': 1.33, 'spot-the-leak': 1.55 };
 
 const made = new Map<string, Arrangement>();
 export function arrangement(id: string): Arrangement {

@@ -2,7 +2,7 @@
 import { blendAt } from '../scene/blend.ts';
 import type { TunerState } from '../tuning/tuner.ts';
 import { createMixer, type Channel, type Mixer } from './mixer.ts';
-import { arrangement, isDrum, STEPS, type Arrangement, type NoteEvent, type Voice } from './theme.ts';
+import { arrangement, BEAT, beatNote, isDrum, STEPS, type Arrangement, type NoteEvent } from './theme.ts';
 import { play } from './voices.ts';
 
 export interface AudioEngine {
@@ -19,13 +19,6 @@ export interface AudioEngine {
 /** Scheduled this far ahead, so a busy moment on the page can't be heard. */
 const AHEAD = 0.4;
 const EVERY = 60;
-const ROWS: { voice: Voice; midi: number; vel: number }[] = [
-  { voice: 'kick', midi: 0, vel: 0.85 },
-  { voice: 'snare', midi: 0, vel: 0.7 },
-  { voice: 'hat', midi: 0, vel: 0.5 },
-  { voice: 'bell', midi: 74, vel: 0.45 },
-];
-
 export function createEngine(onChange: () => void): AudioEngine {
   let ctx: AudioContext | null = null;
   let mix: Mixer;
@@ -56,7 +49,9 @@ export function createEngine(onChange: () => void): AudioEngine {
     const at = pos % STEPS;
     for (const e of song.events) if (e.bar * 16 + e.step === at && heard(e)) sound(e, e.len);
     if (pattern && id === 'night-shift')
-      ROWS.forEach((r, i) => pattern![i]?.[pos % 16] && play(ctx!, channel!, r.voice, time, sixteenth(), r.midi, r.vel));
+      BEAT.forEach((r, i) => {
+        if (pattern![i][pos % 16]) play(ctx!, channel!, r.voice, time, sixteenth() * 1.6, beatNote(r.voice, at >> 4, pos % 16), r.vel);
+      });
   }
   function tick() {
     if (!ctx || ctx.state !== 'running') return;
@@ -106,8 +101,8 @@ export function createEngine(onChange: () => void): AudioEngine {
   const running = () => ctx?.state === 'running';
   function onHidden() {
     if (!ctx || !on) return;
-    if (document.hidden) ctx.suspend();
-    else ctx.resume();
+    // Leaving the page also counts as hiding it, and the browser may refuse mid-way. That's fine.
+    (document.hidden ? ctx.suspend() : ctx.resume()).catch(() => {});
   }
 
   return {

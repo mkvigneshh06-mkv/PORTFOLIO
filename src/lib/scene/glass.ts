@@ -1,7 +1,10 @@
 type Ctx = CanvasRenderingContext2D;
 const TAU = Math.PI * 2;
-/** Fog comes back in steps of 2% every 100ms, so a clear patch closes in about 20 seconds. */
-const REFOG = { every: 100, by: 0.02 };
+/**
+ * Each step moves the glass a tenth of the way back to its usual fog, so a clear patch closes in about 20 seconds.
+ * Smaller steps would round to nothing near the end and never quite finish.
+ */
+const REFOG = { every: 500, by: 0.1 };
 const SCALE = 0.5;
 
 interface Drop { x: number; y: number; r: number; v: number }
@@ -91,9 +94,15 @@ export class Glass {
   refog(ms: number) {
     this.owed += ms;
     for (; this.owed >= REFOG.every; this.owed -= REFOG.every) {
-      this.fog.globalAlpha = REFOG.by;
-      this.fog.drawImage(this.full.canvas, 0, 0);
-      this.fog.globalAlpha = 1;
+      const g = this.fog;
+      g.globalAlpha = REFOG.by;
+      g.globalCompositeOperation = 'destination-out';
+      g.fillStyle = '#000';
+      g.fillRect(0, 0, g.canvas.width, g.canvas.height);
+      g.globalCompositeOperation = 'lighter';
+      g.drawImage(this.full.canvas, 0, 0);
+      g.globalCompositeOperation = 'source-over';
+      g.globalAlpha = 1;
     }
   }
 

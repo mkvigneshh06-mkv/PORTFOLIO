@@ -28,7 +28,9 @@ export const sound = createSound(tuner, (text) => (announce.textContent = text))
 const DEAD_AIR = 103.5;
 
 let scene: Scene | null = null;
+let discoveries: typeof import('./ui/discoveries.ts') | null = null;
 let unbind: () => void = () => {};
+let unbindFound: () => void = () => {};
 let visits = 0;
 let direction = 'load';
 
@@ -68,6 +70,11 @@ function bindStation(id: string) {
   });
 }
 
+/** The hidden stations. They need the scene, so they start once it has. */
+function bindFound() {
+  if (root.dataset.view === 'home' && scene && discoveries) unbindFound = discoveries.bindDiscoveries(tuner, scene, sound);
+}
+
 function bindPage() {
   const home = root.dataset.view === 'home';
   const back = direction === 'traverse' || (visits === 0 && scrollY > 2);
@@ -78,15 +85,17 @@ function bindPage() {
     const target = home ? '[data-card]:not([hidden]) .key' : 'h1';
     document.querySelector<HTMLElement>(target)?.focus({ preventScroll: true });
   }
+  bindFound();
   root.dataset.ready = '';
 }
 
 document.addEventListener('astro:before-preparation', (e) => {
-  direction = (e as Event & { navigationType: string }).navigationType;
+  direction = e.navigationType;
 });
 document.addEventListener('astro:before-swap', () => {
   unbind();
-  unbind = () => {};
+  unbindFound();
+  unbind = unbindFound = () => {};
 });
 // The swap clears everything we wrote on <html>, so write it again before the new page is painted.
 document.addEventListener('astro:after-swap', () => {
@@ -102,7 +111,7 @@ const furniture = 'a, button, input, .card, .radio, .sheet, .top';
 const onGlass = (e: Event) => !(e.target as Element).closest?.(furniture);
 
 document.addEventListener('click', (e) => {
-  if (onGlass(e)) scene?.tap(e.clientX, e.clientY);
+  if (onGlass(e)) scene?.tap(e.clientX, e.clientY, tuner.get().station?.id === 'blackout');
 });
 document.addEventListener(
   'pointermove',
@@ -116,6 +125,8 @@ document.addEventListener(
 const whenIdle = window.requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 200));
 whenIdle(async () => {
   const { createScene } = await import('./scene/renderer.ts');
+  discoveries = await import('./ui/discoveries.ts');
   scene = createScene(document.querySelector<HTMLCanvasElement>('#sky')!, tuner);
+  bindFound();
   sound.prepare();
 });

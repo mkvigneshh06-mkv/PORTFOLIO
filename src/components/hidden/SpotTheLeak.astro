@@ -1,0 +1,13 @@
+---
+import { SCRIPT } from '../../lib/leak.ts';
+---
+
+<section class="card card-leak" data-card="spot-the-leak" aria-labelledby="t-spot-the-leak" hidden>
+  <p class="hour">You found 99.2</p>
+  <h2 id="t-spot-the-leak">Spot the Leak</h2>
+  <p class="say" role="status" data-told>One line lets the model learn from its own test. Which one? The script is made up.</p>
+  <ol class="script" data-script>
+    {SCRIPT.map((l, i) => <li><button type="button" data-line={i}><code>{l.code}</code></button></li>)}
+  </ol>
+  <button type="button" class="key" data-again hidden>Start again</button>
+</section>

@@ -14,7 +14,13 @@ test('opening a station and going back returns to the same place', async ({ page
   await ready(page);
   await page.locator('#presets [data-preset=research]').click();
   await expectTuned(page, 'research', 97.3);
-  const { scroll } = await reading(page);
+  // The dial rounds to 0.1, so it reads 97.3 a moment before the glide has finished.
+  let scroll = -1;
+  await expect.poll(async () => {
+    const was = scroll;
+    scroll = (await reading(page)).scroll;
+    return scroll - was;
+  }, { intervals: [500] }).toBe(0);
   await page.getByRole('link', { name: 'Read the research' }).click();
   await pageAt(page, 'research', 97.3);
   await page.goBack();
@@ -130,3 +136,23 @@ for (const width of [360, 768, 1280, 1920]) {
     }
   });
 }
+
+// Playwright's WebKit crashed when page transitions followed each other closely, so it doesn't get them.
+test('changing your mind mid-transition is safe', async ({ page }) => {
+  let crashed = false;
+  page.on('crash', () => (crashed = true));
+  await ready(page);
+  await expect(page.locator('#scene[data-drawn]')).toHaveCount(1);
+  // Click the other link the moment each page arrives, eight times over.
+  await page.evaluate(() => {
+    let left = 8;
+    const go = () => {
+      if (left-- > 0) document.querySelector<HTMLElement>(location.pathname === '/' ? 'header a[href="/research"]' : 'header .name a')!.click();
+    };
+    document.addEventListener('astro:page-load', () => setTimeout(go, 60));
+    go();
+  });
+  await page.waitForTimeout(3500);
+  await expect(page.locator('[data-card=research] .key')).toBeVisible();
+  expect(crashed).toBe(false);
+});

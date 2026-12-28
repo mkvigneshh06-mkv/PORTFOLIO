@@ -1,0 +1,38 @@
+---
+import { BEAT } from '../../lib/audio/theme.ts';
+---
+
+<section class="card card-beat" data-card="night-shift" aria-labelledby="t-night-shift" hidden>
+  <div class="beat-head">
+    <p class="hour">You found 94.9</p>
+    <h2 id="t-night-shift">The Night Shift</h2>
+    <p class="say">Fill in the grid and make the beat for the rest of the night.</p>
+  </div>
+  <fieldset class="beat-rows">
+    <legend class="hush">Sound to edit</legend>
+    {
+      BEAT.map((r, i) => (
+        <label>
+          <input type="radio" name="beat-row" value={i} checked={i === 0} />
+          <span>{r.name}</span>
+        </label>
+      ))
+    }
+  </fieldset>
+  <div class="beat" role="toolbar" aria-labelledby="t-night-shift" data-beat data-show="0">
+    {
+      BEAT.map((r, i) => (
+        <div class="beat-row" role="group" aria-label={r.name} data-row={i}>
+          <span class="beat-name" aria-hidden="true">{r.name}</span>
+          {Array.from({ length: 16 }, (_, s) => (
+            <button type="button" data-pad data-step={s} aria-pressed="false" aria-label={`${r.name}, step ${s + 1}`} tabindex={i + s ? -1 : 0} />
+          ))}
+        </div>
+      ))
+    }
+  </div>
+  <div class="beat-foot">
+    <button type="button" class="key" data-clear-beat>Clear the beat</button>
+    <p data-muted>Turn on Sound to hear it.</p>
+  </div>
+</section>

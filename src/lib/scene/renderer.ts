@@ -10,8 +10,10 @@ import { Sky } from './sky.ts';
 export interface Scene {
   /** `page` leans in a little and draws half as often. */
   setMode(mode: 'home' | 'page'): void;
-  /** Switch the lights of whatever building is at this point on screen. */
-  tap(x: number, y: number): boolean;
+  /** Switch the lights of whatever building is at this point on screen. `darken` always tries off first. */
+  tap(x: number, y: number, darken?: boolean): boolean;
+  /** How many buildings have been switched off. */
+  dark(): number;
   setAllLights(on: boolean): void;
   darkness(): number;
   wipe(x: number, y: number): void;
@@ -306,12 +308,13 @@ export function createScene(canvas: HTMLCanvasElement, tuner: Tuner): Scene {
       times.length = 0;
       measure();
     },
-    tap(x, y) {
+    dark: () => [...plates.lights.values()].filter((v) => v === 'off').length,
+    tap(x, y, darken = false) {
       if (y > base) return false;
       const b = buildingAt(plates.city, x, y - (base - cityH));
       if (!b) return false;
       const now = plates.lights.get(b.id) ?? 'auto';
-      plates.setLights(b, now === 'auto' && blend.state.lit < 0.5 ? 'on' : now === 'off' ? 'on' : 'off');
+      plates.setLights(b, now === 'auto' && !darken && blend.state.lit < 0.5 ? 'on' : now === 'off' ? 'on' : 'off');
       tellLights();
       return true;
     },
