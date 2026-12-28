@@ -4,6 +4,7 @@ import { createTuner } from './tuning/tuner.ts';
 import type { Scene } from './scene/renderer.ts';
 import { bindHome, presetLinks } from './ui/home.ts';
 import { bindRadio } from './ui/radio.ts';
+import { createSound } from './ui/sound.ts';
 
 const root = document.documentElement;
 const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -19,6 +20,9 @@ export const tuner = createTuner({
   },
 });
 bindRadio(tuner);
+
+const announce = document.querySelector<HTMLElement>('#announce')!;
+export const sound = createSound(tuner, (text) => (announce.textContent = text));
 
 /** Where the 404 page sits: nothing broadcasts here. */
 const DEAD_AIR = 103.5;
@@ -86,6 +90,7 @@ document.addEventListener('astro:before-swap', () => {
 });
 // The swap clears everything we wrote on <html>, so write it again before the new page is painted.
 document.addEventListener('astro:after-swap', () => {
+  sound.paint();
   measureSill();
   scene?.relight();
   scene?.setMode(root.dataset.view === 'home' ? 'home' : 'page');
@@ -112,4 +117,5 @@ const whenIdle = window.requestIdleCallback ?? ((cb: () => void) => setTimeout(c
 whenIdle(async () => {
   const { createScene } = await import('./scene/renderer.ts');
   scene = createScene(document.querySelector<HTMLCanvasElement>('#sky')!, tuner);
+  sound.prepare();
 });

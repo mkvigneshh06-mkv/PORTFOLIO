@@ -172,6 +172,10 @@ html:not(.js) .needs-js {
   gap: 8px;
   min-width: 44px;
 }
+.top .on-off {
+  display: inline-block;
+  min-width: 1.55em;
+}
 .top .sound svg {
   width: 20px;
   height: 20px;
