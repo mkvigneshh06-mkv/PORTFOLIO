@@ -77,6 +77,12 @@
   }
 }
 @media (max-height: 480px) and (min-width: 560px) {
+  /* The card stands in front of the sill, beside the radio. */
+  .js[data-view='home'] main {
+    position: relative;
+    z-index: 5;
+    pointer-events: none;
+  }
   .js .home .stage {
     inset: 62px 58% 8px 0;
     padding-right: 0;
@@ -95,5 +101,21 @@
   }
   .card .key {
     margin-top: 10px;
+  }
+}
+/* Short windows: a card taller than its space scrolls inside itself. */
+@media (max-height: 480px) {
+  .js .home .stage {
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .js .home .stage > .card {
+    max-height: 100%;
+    overflow-y: auto;
+  }
+}
+@media (max-height: 480px) and (max-width: 559px) {
+  .js .home .stage {
+    inset: 62px 0 calc(var(--sill-h, 100px) + 4px);
+    padding: 0 8px;
   }
 }

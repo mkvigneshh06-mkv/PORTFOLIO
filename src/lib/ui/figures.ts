@@ -48,16 +48,17 @@ function cardio(fig: HTMLElement) {
   };
   let grip: number | null = null;
   arm.addEventListener('pointerdown', (e) => {
+    if (grip !== null) return;
     grip = angleAt(e) - +slider.value;
     arm.setPointerCapture(e.pointerId);
     e.preventDefault();
   });
   arm.addEventListener('pointermove', (e) => {
-    if (grip === null) return;
+    if (grip === null || !arm.hasPointerCapture(e.pointerId)) return;
     slider.value = String(angleAt(e) - grip);
     show();
   });
-  for (const end of ['pointerup', 'pointercancel'] as const) arm.addEventListener(end, () => (grip = null));
+  arm.addEventListener('lostpointercapture', () => (grip = null));
 }
 
 function nutrients(fig: HTMLElement) {

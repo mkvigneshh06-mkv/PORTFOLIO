@@ -31,6 +31,7 @@ export function bindRadio(tuner: Tuner): void {
   });
 
   const letGo = () => {
+    if (!radio.classList.contains('held')) return;
     radio.classList.remove('held');
     tuner.release();
   };
@@ -41,9 +42,9 @@ export function bindRadio(tuner: Tuner): void {
 
   tune.addEventListener('pointerdown', () => {
     grab();
-    addEventListener('pointerup', letGo, { once: true });
-    addEventListener('pointercancel', letGo, { once: true });
   });
+  // However the drag ends, even by switching windows, the radio is let go.
+  for (const end of ['pointerup', 'pointercancel', 'blur']) addEventListener(end, letGo);
   tune.addEventListener('input', () => tuner.set(detent(+tune.value), 'dial'));
   tune.addEventListener('keydown', (e) => {
     const f = tuner.get().freq;
@@ -58,6 +59,7 @@ export function bindRadio(tuner: Tuner): void {
   });
 
   let last: number | null = null;
+  let finger = -1;
   /** The knob's true position, before the detent bends it. */
   let raw = 0;
   const angle = (e: PointerEvent) => {
@@ -65,24 +67,23 @@ export function bindRadio(tuner: Tuner): void {
     return (Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2) * 180) / Math.PI;
   };
   knob.addEventListener('pointerdown', (e) => {
+    if (last !== null) return;
+    finger = e.pointerId;
     knob.setPointerCapture(e.pointerId);
     last = angle(e);
     raw = tuner.get().freq;
     grab();
   });
   knob.addEventListener('pointermove', (e) => {
-    if (last === null) return;
+    if (last === null || e.pointerId !== finger) return;
     const now = angle(e);
     const turned = ((now - last + 540) % 360) - 180;
     last = now;
     raw = Math.min(108, Math.max(86, raw + turned / DEG_PER_MHZ));
     tuner.set(detent(raw), 'knob');
   });
-  const drop = () => {
-    if (last === null) return;
+  knob.addEventListener('lostpointercapture', () => {
     last = null;
     letGo();
-  };
-  knob.addEventListener('pointerup', drop);
-  knob.addEventListener('pointercancel', drop);
+  });
 }
