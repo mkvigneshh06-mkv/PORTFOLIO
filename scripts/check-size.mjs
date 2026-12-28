@@ -29,3 +29,4 @@ if (failed) {
   console.error(`JavaScript limit is ${LIMIT / 1024} KB compressed per page.`);
   process.exit(1);
 }
+if (!process.env.SITE_URL) console.warn('Note: SITE_URL is not set, so the sitemap and share links point to localhost. Set it before you upload (see README.md).');
