@@ -1,0 +1,23 @@
+---
+import { profile } from '../content/profile.ts';
+interface Props {
+  view: 'home' | 'page';
+  current?: string;
+}
+const { view, current } = Astro.props;
+const Name = view === 'home' ? 'h1' : 'p';
+---
+
+<header class="top">
+  <Name class="name"><a href="/" aria-label={view === 'home' ? undefined : `${profile.name}, back to the radio`}>{profile.name}</a></Name>
+  <a class="link" href="/research" aria-current={current === 'research' ? 'page' : undefined}>Research</a>
+  <a class="link" href="/resume" aria-current={current === 'resume' ? 'page' : undefined}>Resume</a>
+  <button class="sound needs-js" type="button" role="switch" aria-checked="false" id="sound">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 7.5v5h3l4 3.5V4L6 7.5z" fill="currentColor"></path>
+      <path class="waves" d="M13 7.2a4 4 0 0 1 0 5.6M15.3 5a7 7 0 0 1 0 10"></path>
+      <path class="cross" d="m13.5 7.8 4.4 4.4m0-4.4-4.4 4.4"></path>
+    </svg>
+    <span class="word">Sound</span>
+  </button>
+</header>

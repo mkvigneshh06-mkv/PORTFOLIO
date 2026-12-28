@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import StationCard from '../components/StationCard.astro';
+import { stationCopy } from '../content/stations.ts';
+import { profile } from '../content/profile.ts';
+---
+
+<Base title={`${profile.name}: AI and data science student`} description={profile.siteDescription} view="home">
+  <main id="main" class="home">
+    <div class="run" id="run" aria-hidden="true"></div>
+    <div class="stage" id="stage">
+      {stationCopy.map((copy) => <StationCard copy={copy} />)}
+    </div>
+  </main>
+</Base>

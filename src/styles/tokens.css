@@ -1,0 +1,57 @@
+@font-face {
+  font-family: 'Krona One';
+  src: url('/fonts/krona-one.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Figtree';
+  src: url('/fonts/figtree.woff2') format('woff2');
+  font-weight: 300 900;
+  font-display: swap;
+}
+/* Arial resized to the same widths, so text doesn't jump when the fonts arrive. */
+@font-face {
+  font-family: 'Krona Fallback';
+  src: local('Arial'), local('Helvetica'), local('Liberation Sans');
+  size-adjust: 147.1%;
+  ascent-override: 67.4%;
+  descent-override: 17.6%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Figtree Fallback';
+  src: local('Arial'), local('Helvetica'), local('Liberation Sans');
+  size-adjust: 98.8%;
+  ascent-override: 96.2%;
+  descent-override: 25.3%;
+  line-gap-override: 0%;
+}
+
+:root {
+  color-scheme: dark;
+  --title: 'Krona One', 'Krona Fallback', sans-serif;
+  --text: 'Figtree', 'Figtree Fallback', system-ui, sans-serif;
+
+  /* The radio */
+  --coral: #e4543f;
+  --coral-hi: #f47c66;
+  --coral-lo: #a72f2a;
+  --cream: #ffe8c6;
+  --lamp: #ffd79c;
+  --needle: #d3122f;
+  --wood: #3a1526;
+  --wood-lo: #1c0813;
+
+  /* Ink */
+  --ink: #fff3ea;
+  --ink-soft: #ead2cb;
+  --dark: #2a0c1c;
+
+  /* Written by the scene as the night moves. These are the 8 pm values. */
+  --panel: #2b1238;
+  --rim: #ff8f6b;
+  --glow: 0.45;
+
+  --gutter: max(4vw, 16px);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}

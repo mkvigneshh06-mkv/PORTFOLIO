@@ -1,0 +1,14 @@
+---
+import type { StationCopy } from '../content/types.ts';
+interface Props {
+  copy: StationCopy;
+}
+const { copy } = Astro.props;
+---
+
+<section class="card" data-card={copy.id} aria-labelledby={`t-${copy.id}`}>
+  <p class="hour">{copy.time}</p>
+  <h2 id={`t-${copy.id}`}>{copy.title}</h2>
+  <p class="say">{copy.body}</p>
+  <a class="key" href={`/${copy.id}`}>{copy.action}</a>
+</section>

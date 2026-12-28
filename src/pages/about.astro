@@ -1,0 +1,19 @@
+---
+import StationPage from '../layouts/StationPage.astro';
+import { profile } from '../content/profile.ts';
+const [first, ...rest] = profile.about;
+---
+
+<StationPage id="about">
+  <div class="letter">
+    <p class="lead">I’m {profile.shortName}. {first.text}</p>
+    {rest.map((p) => <p>{p.text}</p>)}
+    <p>
+      If you have a minute, start with <a href="/research">the research</a>. If you have less, take <a href="/resume">the resume</a>.
+    </p>
+    <p class="on-repeat">
+      On repeat tonight: <a href={profile.onRepeat.url} rel="noopener">{profile.onRepeat.label}</a>
+    </p>
+    <p class="signed">{profile.name}</p>
+  </div>
+</StationPage>

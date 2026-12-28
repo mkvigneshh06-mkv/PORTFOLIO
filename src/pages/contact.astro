@@ -1,0 +1,20 @@
+---
+import StationPage from '../layouts/StationPage.astro';
+import { profile } from '../content/profile.ts';
+import { stationCopy } from '../content/stations.ts';
+const copy = stationCopy.find((s) => s.id === 'contact')!;
+const [user, host] = profile.links.email.split('@');
+---
+
+<StationPage id="contact">
+  <p class="lead">{copy.body}</p>
+  <p class="email"><a href={`mailto:${profile.links.email}`}>{user}<wbr />@{host}</a></p>
+  <p class="actions needs-js">
+    <button class="key" type="button" data-copy={profile.links.email}>Copy email</button>
+    <span role="status" data-copied></span>
+  </p>
+  <ul class="elsewhere">
+    <li><a href={profile.links.linkedin} rel="me noopener">LinkedIn</a></li>
+    <li><a href={profile.links.github} rel="me noopener">GitHub</a></li>
+  </ul>
+</StationPage>

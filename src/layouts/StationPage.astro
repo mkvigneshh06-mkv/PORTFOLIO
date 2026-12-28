@@ -1,0 +1,24 @@
+---
+import Base from './Base.astro';
+import { stationCopy } from '../content/stations.ts';
+import { profile } from '../content/profile.ts';
+import type { StationId } from '../content/types.ts';
+
+interface Props {
+  id: StationId;
+}
+const { id } = Astro.props;
+const copy = stationCopy.find((s) => s.id === id)!;
+---
+
+<Base title={`${copy.name}: ${profile.name}`} description={copy.description} view="page" station={id}>
+  <main id="main" class={`page page-${id}`}>
+    <article class="sheet">
+      <header class="opening">
+        <p class="hour">{copy.time}</p>
+        <h1 tabindex="-1">{copy.title}</h1>
+      </header>
+      <slot />
+    </article>
+  </main>
+</Base>

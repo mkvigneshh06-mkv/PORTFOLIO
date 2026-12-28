@@ -1,0 +1,59 @@
+---
+import '../styles/tokens.css';
+import '../styles/base.css';
+import Header from '../components/Header.astro';
+import Radio from '../components/Radio.astro';
+import { profile } from '../content/profile.ts';
+
+interface Props {
+  title: string;
+  description: string;
+  view: 'home' | 'page';
+  station?: string;
+  /** Leave the page out of search results (used by the 404). */
+  unlisted?: boolean;
+}
+const { title, description, view, station, unlisted } = Astro.props;
+const canonical = new URL(Astro.url.pathname.replace(/(index)?\.html$/, '').replace(/(.)\/$/, '$1'), Astro.site);
+const share = new URL('/og.png', Astro.site);
+---
+
+<!doctype html>
+<html lang="en" data-view={view} data-station={station}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {unlisted && <meta name="robots" content="noindex" />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={share} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A coral radio on a window sill above a neon city at midnight" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#1c0813" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="preload" href="/fonts/krona-one.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <slot name="scene" />
+    <Header view={view} current={station} />
+    <slot />
+    <Radio current={view === 'page' ? station : undefined} />
+  </body>
+</html>

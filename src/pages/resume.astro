@@ -1,0 +1,48 @@
+---
+import StationPage from '../layouts/StationPage.astro';
+import { resume } from '../content/resume.ts';
+import { profile } from '../content/profile.ts';
+---
+
+<StationPage id="resume">
+  <p class="actions">
+    <a class="key" href={profile.resumePdf}>View PDF</a>
+    <a class="key" href={profile.resumePdf} download="MK_Vignesh_Resume.pdf">Download PDF</a>
+  </p>
+  <p class="cv-name">{profile.name}</p>
+  <p class="cv-links">
+    <a href={`mailto:${profile.links.email}`}>{profile.links.email}</a>
+    <a href={profile.links.linkedin} rel="me noopener">linkedin.com/in/mk-vignesh</a>
+  </p>
+  {
+    resume.map((s) => (
+      <section class="cv-section">
+        <h2>{s.heading}</h2>
+        <div>
+          {s.text && <p>{s.text}</p>}
+          {s.entries?.map((e) => (
+            <div class="cv-entry">
+              <h3>{e.title}</h3>
+              {e.when && <p class="when">{e.when}</p>}
+              {e.detail && <p class="detail">{e.detail}</p>}
+              {e.points && (
+                <ul>
+                  {e.points.map((p) => (
+                    <li>{p}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          ))}
+          {s.list && (
+            <ul class="cv-list">
+              {s.list.map((x) => (
+                <li>{x}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </section>
+    ))
+  }
+</StationPage>

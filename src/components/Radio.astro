@@ -1,0 +1,21 @@
+---
+import { stationCopy } from '../content/stations.ts';
+interface Props {
+  current?: string;
+}
+const { current } = Astro.props;
+---
+
+<footer class="sill" id="sill">
+  <div class="radio" id="radio">
+    <nav class="presets" aria-label="Stations" id="presets">
+      {
+        stationCopy.map((s) => (
+          <a href={`/${s.id}`} data-preset={s.id} aria-current={current === s.id ? 'page' : undefined}>
+            {s.name}
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+</footer>
