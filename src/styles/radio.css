@@ -1,0 +1,318 @@
+/* The window sill and the coral radio on it. --rim and --glow come from the scene. */
+.sill {
+  position: relative;
+  z-index: 4;
+  padding: 0 var(--gutter) max(16px, env(safe-area-inset-bottom));
+  border-top: 6px solid color-mix(in srgb, #5b2437 72%, var(--rim));
+  background:
+    radial-gradient(60% 34px at 50% 0, color-mix(in srgb, var(--rim) calc(var(--glow) * 60%), transparent), transparent),
+    repeating-linear-gradient(91deg, #0000 0 38px, #0000001f 39px 40px, #0000 41px 97px),
+    linear-gradient(var(--wood), var(--wood-lo) 78%);
+}
+.radio {
+  --at: 0.0909;
+  --turn: -117deg;
+  --signal: 1;
+  position: relative;
+  max-width: 1080px;
+  margin: -26px auto 0;
+  display: grid;
+  grid-template-columns: 158px minmax(0, 1fr) 124px;
+  gap: 20px;
+  align-items: center;
+  padding: 18px 22px 20px;
+}
+
+/* Moulded shell: a lit top edge, a parting line two thirds down, and a shaded belly. */
+.shell {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 24px 24px 14px 14px;
+  background:
+    linear-gradient(#fff0 65.4%, #7d221e 65.6%, #7d221e 66.6%, #ff9c86 66.8%, #fff0 68.4%),
+    radial-gradient(120% 60% at 50% -12%, color-mix(in srgb, var(--rim) calc(var(--glow) * 90%), transparent), transparent 70%),
+    linear-gradient(90deg, #0003, #0000 5% 95%, #0004),
+    linear-gradient(var(--coral-hi), var(--coral) 20%, #cd4738 72%, var(--coral-lo));
+  box-shadow:
+    inset 0 2px 0 color-mix(in srgb, #ffc3b3 70%, var(--rim)),
+    inset 0 -3px 5px #6d1a18,
+    0 18px 22px -12px #000c;
+}
+.shell::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: auto 3% -9px;
+  height: 12px;
+  border-radius: 0 0 8px 8px;
+  background: linear-gradient(90deg, #0d0309 0 9%, #0000 9% 91%, #0d0309 91%);
+}
+.aerial {
+  position: absolute;
+  z-index: -2;
+  right: 26px;
+  bottom: calc(100% - 12px);
+  width: 62px;
+  height: min(16vh, 140px);
+}
+.aerial-rim {
+  stroke: color-mix(in srgb, #fff 60%, var(--rim));
+}
+
+.grille {
+  height: 138px;
+  border-radius: 12px;
+  background:
+    radial-gradient(circle at 50% 42%, #2c070c 2.5px, #0000 3px) 0 0 / 11px 11px,
+    radial-gradient(circle at 50% 60%, #ff937d 2.7px, #0000 3.3px) 0 0 / 11px 11px,
+    linear-gradient(160deg, #c84235, #dd5041);
+  box-shadow: inset 0 3px 7px #7a1d1d, inset 0 0 0 1px #8d2822, 0 1px 0 #ff9c86;
+}
+
+.dial {
+  position: relative;
+  height: 82px;
+  border-radius: 8px;
+  background:
+    radial-gradient(70% 120% at 50% 110%, #fff7e2, #0000 70%),
+    linear-gradient(#ffdca6, var(--cream) 48%, var(--lamp));
+  color: var(--dark);
+  box-shadow:
+    inset 0 4px 9px #8a4a2a,
+    inset 0 0 0 1px #6e2c22,
+    0 0 0 4px #b9a59c,
+    0 0 0 5px #6e2c22,
+    0 0 34px color-mix(in srgb, #ffcf8a calc(30% + var(--signal) * 40%), transparent);
+  overflow: hidden;
+}
+.ticks {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 24px;
+  stroke: var(--dark);
+  stroke-width: 1.4px;
+}
+.dial-print span {
+  position: absolute;
+  top: 10px;
+  transform: translateX(-50%);
+  font-size: 0.9375rem;
+  font-weight: 650;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.dial-print i {
+  position: absolute;
+  top: 38px;
+  width: 9px;
+  height: 9px;
+  margin-left: -4.5px;
+  border-radius: 50%;
+  background: var(--coral-lo);
+}
+.needle {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: translateX(calc(var(--at) * 100%));
+}
+.held .needle {
+  transition: transform 0.16s cubic-bezier(0.3, 1.35, 0.5, 1);
+}
+.needle b {
+  position: absolute;
+  inset: 0 auto 0 -2px;
+  width: 4px;
+  background: linear-gradient(90deg, #ff4a5e, var(--needle) 45%, #8f0a1d);
+  box-shadow: 4px 2px 4px #5a1a1a66;
+}
+.glass {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(104deg, #fff0 22%, #ffffff33 24% 33%, #fff0 35% 38%, #ffffff21 39% 42%, #fff0 44%);
+}
+#tune {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  background: none;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+#tune:focus-visible {
+  outline: 3px solid var(--needle);
+  outline-offset: -5px;
+  border-radius: 8px;
+  box-shadow: none;
+}
+#tune::-webkit-slider-runnable-track {
+  height: 100%;
+}
+#tune::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 4px;
+  height: 100%;
+  opacity: 0;
+}
+#tune::-moz-range-track {
+  height: 100%;
+  background: none;
+}
+#tune::-moz-range-thumb {
+  width: 4px;
+  height: 100%;
+  border: 0;
+  opacity: 0;
+}
+
+.presets {
+  display: flex;
+  gap: 6px;
+  margin-top: 14px;
+}
+.presets a {
+  flex: 1 1 auto;
+  display: grid;
+  place-items: center;
+  min-height: 46px;
+  padding: 0 4px;
+  border-radius: 5px;
+  background: linear-gradient(#fff8ec, #f3d8b4);
+  box-shadow: 0 4px 0 #7c2420, 0 8px 9px -4px #5a1416;
+  color: var(--dark);
+  font-size: 0.9375rem;
+  font-weight: 650;
+  line-height: 1;
+  text-decoration: none;
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+.presets a:hover {
+  background: linear-gradient(#fffdf8, #ffe6c4);
+}
+.presets a:active,
+.presets a[aria-current] {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 #7c2420, inset 0 3px 6px #2a0710;
+}
+.presets a[aria-current] {
+  background: linear-gradient(#4a0d19, #641526);
+  color: #fff3ea;
+}
+
+.knob {
+  width: 118px;
+  height: 118px;
+  border-radius: 50%;
+  touch-action: none;
+  cursor: grab;
+  filter: drop-shadow(0 9px 7px #5a141688);
+}
+.held .knob {
+  cursor: grabbing;
+}
+.knob svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.knob .turn {
+  transform: rotate(var(--turn));
+}
+.knob-rim {
+  stroke: color-mix(in srgb, #fff 40%, var(--rim));
+  opacity: calc(0.35 + var(--glow) * 0.6);
+}
+
+.js[data-view='home'] .sill {
+  position: fixed;
+  inset: auto 0 0;
+}
+
+@media (max-width: 760px) {
+  .sill {
+    padding-inline: 10px;
+  }
+  .radio {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 14px 14px 16px;
+  }
+  .js .radio .grille,
+  .js .radio .knob,
+  .js .radio .aerial {
+    display: none;
+  }
+  .dial {
+    height: 74px;
+  }
+  .presets {
+    gap: 4px;
+  }
+  .presets a {
+    font-size: 0.8125rem;
+    padding: 0 2px;
+  }
+}
+@media (min-width: 761px) and (max-width: 960px) {
+  .radio {
+    grid-template-columns: 110px minmax(0, 1fr) 104px;
+  }
+  .knob {
+    width: 100px;
+    height: 100px;
+  }
+}
+@media (max-height: 640px) and (min-width: 761px) {
+  .grille {
+    height: 112px;
+  }
+  .dial {
+    height: 62px;
+  }
+  .dial-print i {
+    top: 30px;
+  }
+  .knob {
+    width: 100px;
+    height: 100px;
+  }
+  .radio {
+    padding-block: 12px 14px;
+  }
+}
+
+/* A phone on its side: card on the left, radio on the right. */
+@media (max-height: 480px) and (min-width: 560px) {
+  .js[data-view='home'] .radio {
+    width: 54%;
+    max-width: 560px;
+    margin: -96px 0 0 auto;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px 14px 14px;
+  }
+  .js[data-view='home'] .grille,
+  .js[data-view='home'] .knob,
+  .js[data-view='home'] .aerial {
+    display: none;
+  }
+  .dial {
+    height: 58px;
+  }
+  .dial-print i {
+    top: 28px;
+  }
+  .presets {
+    gap: 4px;
+    margin-top: 10px;
+  }
+  .presets a {
+    font-size: 0.8125rem;
+    padding: 0 2px;
+  }
+}

@@ -1,0 +1,103 @@
+/* The tuning view. Without scripts the five cards simply stack. */
+.home .stage {
+  display: grid;
+  gap: 24px;
+  padding: 24px var(--gutter) 40px;
+}
+.card {
+  width: min(29rem, 100%);
+  padding: 24px 26px 26px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--panel) 95%, transparent);
+}
+.card h2 {
+  margin: 4px 0 12px;
+  font-size: clamp(1.25rem, 2.4vw, 1.75rem);
+}
+.card .hour {
+  color: var(--cream);
+  font-size: 1rem;
+}
+.card .key {
+  margin-top: 20px;
+}
+.lost {
+  margin: 0;
+  font-family: var(--title);
+  font-size: clamp(1rem, 2.2vw, 1.5rem);
+}
+.lost span {
+  display: inline-block;
+  padding: 12px 18px;
+  background: color-mix(in srgb, var(--panel) 92%, transparent);
+}
+.js .home .run {
+  height: 560vh;
+  height: 560lvh;
+}
+.js .home .stage {
+  position: fixed;
+  z-index: 1;
+  inset: 68px 0 var(--sill-h, 230px);
+  align-items: center;
+  padding-block: 0;
+  pointer-events: none;
+}
+.js .home .stage > * {
+  grid-area: 1 / 1;
+  pointer-events: auto;
+  opacity: var(--signal, 1);
+}
+.js .home .lost {
+  justify-self: center;
+  opacity: 1;
+  pointer-events: none;
+}
+.js .home {
+  touch-action: pan-y;
+}
+/* Upright phones: the city keeps the top, and the card leans on the radio. */
+@media (max-width: 760px) and (min-height: 481px) {
+  .js .home .stage {
+    align-items: end;
+    padding-inline: 10px;
+    padding-bottom: 10px;
+  }
+  .js .home .lost {
+    align-self: center;
+  }
+  .card {
+    width: 100%;
+    padding: 16px 18px 18px;
+  }
+  .card h2 {
+    margin: 2px 0 8px;
+  }
+  .card .key {
+    margin-top: 14px;
+  }
+  .card .say {
+    line-height: 1.5;
+  }
+}
+@media (max-height: 480px) and (min-width: 560px) {
+  .js .home .stage {
+    inset: 62px 58% 8px 0;
+    padding-right: 0;
+    align-items: center;
+  }
+  .card {
+    padding: 12px 16px 14px;
+  }
+  .card h2 {
+    margin: 0 0 6px;
+    font-size: 1.125rem;
+  }
+  .card .say {
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+  .card .key {
+    margin-top: 10px;
+  }
+}

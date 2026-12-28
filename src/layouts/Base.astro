@@ -1,6 +1,8 @@
 ---
 import '../styles/tokens.css';
 import '../styles/base.css';
+import '../styles/radio.css';
+import Scene from '../components/Scene.astro';
 import Header from '../components/Header.astro';
 import Radio from '../components/Radio.astro';
 import { profile } from '../content/profile.ts';
@@ -51,9 +53,12 @@ const share = new URL('/og.png', Astro.site);
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <slot name="scene" />
+    <Scene />
     <Header view={view} current={station} />
     <slot />
     <Radio current={view === 'page' ? station : undefined} />
+    <script>
+      import '../lib/app.ts';
+    </script>
   </body>
 </html>

@@ -121,6 +121,10 @@ html:not(.js) .needs-js {
 }
 
 /* Header */
+.js .top {
+  position: fixed;
+  inset: 0 0 auto;
+}
 .top {
   position: relative;
   z-index: 5;
@@ -186,10 +190,14 @@ html:not(.js) .needs-js {
     gap: 6px;
     padding: 10px 12px;
   }
+  .top .name {
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
   .top .name a,
   .top .link,
   .top .sound {
-    padding: 0 10px;
+    padding: 0 9px;
   }
   .top .sound .word {
     position: absolute;

@@ -1,0 +1,15 @@
+---
+/** A flat skyline drawn at build time: the view before scripts load, or without them. */
+import { buildCity, type Building } from '../lib/scene/city.ts';
+const H = 620;
+const city = buildCity({ width: 1600, height: H, seed: 11 });
+const n = Math.round;
+const shape = (b: Building) => `M${n(b.x)} ${H}V${n(b.y)}h${n(b.w)}V${H}z`;
+const row = (d: number) => city.filter((b) => b.depth === d).map(shape).join('');
+---
+
+<svg class="skyline" viewBox={`0 0 1600 ${H}`} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <path d={row(0)}></path>
+  <path d={row(1)}></path>
+  <path d={row(2)}></path>
+</svg>

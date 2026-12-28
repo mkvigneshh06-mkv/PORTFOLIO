@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import StationCard from '../components/StationCard.astro';
 import { stationCopy } from '../content/stations.ts';
+import '../styles/home.css';
 import { profile } from '../content/profile.ts';
 ---
 
@@ -10,6 +11,7 @@ import { profile } from '../content/profile.ts';
     <div class="run" id="run" aria-hidden="true"></div>
     <div class="stage" id="stage">
       {stationCopy.map((copy) => <StationCard copy={copy} />)}
+      <p class="lost" id="lost" hidden><span>Just static. Keep turning.</span></p>
     </div>
   </main>
 </Base>
