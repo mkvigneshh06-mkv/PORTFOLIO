@@ -22,7 +22,7 @@ export const projects: Project[] = [
         source: 'writeup',
       },
       {
-        text: 'Every message also says whether the GPS position is valid, so a missing signal isn’t mistaken for a real location.',
+        text: 'If there’s no valid GPS position, it sends preset coordinates instead and marks them as not valid.',
         source: 'writeup',
       },
     ],
