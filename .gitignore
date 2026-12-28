@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+test-results/
+playwright-report/
+reference/*.pdf
+.superpowers/
+.impeccable/review/
+.impeccable/config.local.json
+.taste-skill/
+.claude/
