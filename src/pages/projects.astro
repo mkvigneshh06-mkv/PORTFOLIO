@@ -1,5 +1,7 @@
 ---
 import StationPage from '../layouts/StationPage.astro';
+import CardioSos from '../components/projects/CardioSos.astro';
+import KnowYourNutrients from '../components/projects/KnowYourNutrients.astro';
 import { projects } from '../content/projects.ts';
 import { studies } from '../content/research.ts';
 const own = studies.filter((s) => s.status === 'Ongoing');
@@ -13,6 +15,8 @@ const own = studies.filter((s) => s.status === 'Ongoing');
           <h2 id={`h-${p.slug}`}>{p.name}</h2>
           <p class="lead">{p.built.text}</p>
         </div>
+        {p.slug === 'cardio-sos' && <CardioSos />}
+        {p.slug === 'know-your-nutrients' && <KnowYourNutrients />}
         <div class="chapter-body">
           {p.problem && (
             <div>

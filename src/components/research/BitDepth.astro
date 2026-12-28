@@ -1,0 +1,31 @@
+---
+import '../../styles/figures.css';
+import { BITS, CURVE, originalPath, possibleValues, storedPath } from '../../lib/illustrations.ts';
+const start = 4;
+---
+
+<figure class="figure figure-bits" data-figure="bits">
+  <svg viewBox={`0 0 ${CURVE.w} ${CURVE.h}`} role="img" aria-label="A smooth line, and the same line rounded into steps.">
+    <path class="curve-original" d={originalPath()}></path>
+    <path class="curve-stored" data-stored d={storedPath(start)}></path>
+  </svg>
+  <p class="jar-key">
+    <span><i class="key-original"></i>Original numbers</span>
+    <span><i class="key-stored"></i>Stored numbers</span>
+  </p>
+  <fieldset class="figure-controls bits needs-js">
+    <legend>Store each number with</legend>
+    {
+      BITS.map((b) => (
+        <label>
+          <input type="radio" name="bits" value={b} checked={b === start} />
+          <span>{b} bits</span>
+        </label>
+      ))
+    }
+  </fieldset>
+  <p class="figure-said" role="status" data-said>{start} bits: {possibleValues(start)}</p>
+  <figcaption>
+    <strong>Illustration, not real data.</strong> Fewer bits mean more rounding. This doesn’t show how a model’s answers change.
+  </figcaption>
+</figure>

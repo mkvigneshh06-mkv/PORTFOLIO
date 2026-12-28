@@ -1,0 +1,83 @@
+---
+import '../../styles/figures.css';
+import { FOODS, JARS, RANGE, START_PLATE, STATUS_WORDS, jarFill, nutrientStatus, plateSpot, plateTotals } from '../../lib/illustrations.ts';
+const totals = plateTotals(START_PLATE);
+const lineY = (n: number) => 146 - (n / RANGE.brim) * 132;
+---
+
+<figure class="figure figure-nutrients" data-figure="nutrients">
+  <div class="table">
+    <svg class="plate" viewBox="0 0 240 240" role="img" aria-label="A plate of food">
+      <defs>
+        <g id="food-rice">
+          <ellipse cy="5" rx="27" ry="21" fill="#d9c3a8"></ellipse>
+          <ellipse rx="27" ry="21" fill="#fff1d8"></ellipse>
+          <path d="M-14-4l5 2M-3-11l5 1M8-3l5-2M-7 7l5-2M6 9l5 1M15 5l3-3" stroke="#d9c3a8" stroke-width="2.5" stroke-linecap="round"></path>
+        </g>
+        <g id="food-dal">
+          <circle r="25" cy="3" fill="#7d2230"></circle>
+          <circle r="25" fill="#c4473f"></circle>
+          <circle r="19" fill="#f2ab3c"></circle>
+          <path d="M-9-4a10 10 0 0 1 12-6" stroke="#ffd98a" stroke-width="3" stroke-linecap="round" fill="none"></path>
+          <path d="M3 5l5 2M-6 7l3-4" stroke="#5a7d3a" stroke-width="3" stroke-linecap="round"></path>
+        </g>
+        <g id="food-greens">
+          <path d="M-24 10Q-26-14 0-18-2 10-24 10z" fill="#3f7d4c"></path>
+          <path d="M24 12Q28-12 2-18 0 10 24 12z" fill="#57a05c"></path>
+          <path d="M-14 18Q-8-6 4-8 16 10-14 18z" fill="#2f6241"></path>
+          <path d="M-20 7-3-14M20 8 5-14M-9 14 3-4" stroke="#a9d58d" stroke-width="2" stroke-linecap="round"></path>
+        </g>
+        <g id="food-curd">
+          <circle r="25" cy="3" fill="#2c4a7a"></circle>
+          <circle r="25" fill="#4d74ad"></circle>
+          <circle r="19" fill="#fbf6ee"></circle>
+          <path d="M-9 1q5-8 10-2t9-3" stroke="#d6cdd8" stroke-width="3" stroke-linecap="round" fill="none"></path>
+        </g>
+      </defs>
+      <circle cx="120" cy="125" r="108" fill="#0006"></circle>
+      <circle cx="120" cy="120" r="108" fill="#e8d3dc"></circle>
+      <circle cx="120" cy="120" r="92" fill="#f7e9ee"></circle>
+      <g data-plate>
+        {START_PLATE.map((f, i) => <use href={`#food-${f}`} x={plateSpot(i).x} y={plateSpot(i).y} />)}
+      </g>
+    </svg>
+    <ul class="jars">
+      {
+        JARS.map((j) => {
+          const s = nutrientStatus(totals[j], RANGE.low, RANGE.upper);
+          return (
+            <li class="jar" data-jar={j} data-status={s}>
+              <svg viewBox="0 0 100 160" aria-hidden="true">
+                <clipPath id={`glass-${j}`}>
+                  <path d="M16 14h68v118q0 14-14 14H30q-14 0-14-14z" />
+                </clipPath>
+                <g clip-path={`url(#glass-${j})`}>
+                  <rect class="jar-in" width="100" height="160" />
+                  <rect class="jar-range" x="0" y={lineY(RANGE.upper)} width="100" height={lineY(RANGE.low) - lineY(RANGE.upper)} />
+                  <rect class="jar-fill" data-fill x="0" y="14" width="100" height="132" style={`transform:scaleY(${jarFill(totals[j]).toFixed(3)})`} />
+                  <path class="jar-limit" d={`M0 ${lineY(RANGE.upper)}H100`} />
+                </g>
+                <path class="jar-glass" d="M16 14h68v118q0 14-14 14H30q-14 0-14-14z" />
+                <rect class="jar-lid" x="11" y="4" width="78" height="13" rx="4" />
+              </svg>
+              <strong>Nutrient {j.toUpperCase()}</strong>
+              <span data-word>{STATUS_WORDS[s]}</span>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </div>
+  <p class="jar-key">
+    <span><i class="key-range"></i>Recommended range</span>
+    <span><i class="key-limit"></i>Upper limit</span>
+  </p>
+  <div class="figure-controls needs-js">
+    {FOODS.map((f) => <button type="button" class="key" data-add={f.id}>Add {f.name}</button>)}
+    <button type="button" class="key key-quiet" data-clear>Clear the plate</button>
+  </div>
+  <p class="figure-said needs-js" role="status" data-said></p>
+  <figcaption>
+    <strong>Illustration, not real data.</strong> The amounts are made up to show the idea.
+  </figcaption>
+</figure>

@@ -108,6 +108,10 @@ html:not(.js)[data-view='page'] .tuner {
 }
 
 /* ---- The page itself ---- */
+/* Keeps focused controls and #links clear of the two fixed bars. */
+.js[data-view='page'] {
+  scroll-padding: 80px 0 calc(var(--sill-h, 72px) + 20px);
+}
 .page {
   --paper: #2b1238;
   --on: var(--ink);
@@ -251,6 +255,9 @@ html:not(.js)[data-view='page'] .tuner {
     grid-column: 1 / -1;
     margin-bottom: 36px;
   }
+  .chapter-know-your-nutrients .chapter-body > :nth-child(2) {
+    grid-area: 1 / 2 / span 2;
+  }
   .chapter-know-your-nutrients .chapter-body {
     margin-top: 36px;
     grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
@@ -350,6 +357,21 @@ html:not(.js)[data-view='page'] .tuner {
   padding-top: 28px;
   border-top: 1px solid var(--line);
   max-width: 66ch;
+}
+
+@media (min-width: 1000px) {
+  .study {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    column-gap: 60px;
+    align-items: start;
+  }
+  .study > :is(h2, .study-name) {
+    grid-column: 1 / -1;
+  }
+  .study-side .notes:first-child {
+    margin-top: 24px;
+  }
 }
 
 /* Resume: a clean sheet of paper. */

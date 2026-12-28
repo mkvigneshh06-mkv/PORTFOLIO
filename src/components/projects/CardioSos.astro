@@ -1,0 +1,44 @@
+---
+import '../../styles/figures.css';
+import { packetText } from '../../lib/illustrations.ts';
+const start = 30;
+---
+
+<figure class="figure figure-cardio" data-figure="cardio">
+  <svg viewBox="0 0 480 300" role="img" aria-label="A wrist wearing the device sends a message to a server.">
+    <rect class="night" width="480" height="300" rx="6"></rect>
+    <path class="route" d="M196 118Q290 30 372 112"></path>
+    <g data-arm transform={`rotate(${-start} 60 210)`}>
+      <path class="skin-lo" d="M-50 178H196q14 0 14 14v24q0 26-26 26H-50z"></path>
+      <path class="skin" d="M-50 172H192q18 0 18 16v12q0 26-26 26H-50z"></path>
+      <path class="knuckles" d="M176 178v44M192 180v36"></path>
+      <path class="skin" d="M150 176q4-20 22-20 14 0 14 11 0 9-12 11z"></path>
+      <rect class="sleeve" x="-60" y="160" width="104" height="80" rx="8"></rect>
+      <rect class="strap" x="86" y="168" width="34" height="64" rx="5"></rect>
+      <rect class="case" x="74" y="150" width="58" height="34" rx="7"></rect>
+      <rect class="screen" x="81" y="156" width="44" height="21" rx="3"></rect>
+      <path class="trace" d="M84 167h10l4-6 6 12 4-6h14"></path>
+    </g>
+    <g class="server">
+      <rect x="350" y="112" width="92" height="42" rx="5"></rect>
+      <rect x="350" y="160" width="92" height="42" rx="5"></rect>
+      <rect x="350" y="208" width="92" height="42" rx="5"></rect>
+      <path class="vents" d="M392 133h36M392 181h36M392 229h36"></path>
+      <circle class="light" data-light cx="368" cy="133" r="6"></circle>
+      <circle class="light off" cx="368" cy="181" r="6"></circle>
+      <circle class="light off" cx="368" cy="229" r="6"></circle>
+    </g>
+    <g data-packet transform="translate(372 100)">
+      <rect class="packet" x="-20" y="-14" width="40" height="28" rx="4"></rect>
+      <path class="packet-fold" d="M-20-11 0 4 20-11"></path>
+    </g>
+  </svg>
+  <div class="figure-controls needs-js">
+    <label for="tilt">Tilt the wrist</label>
+    <input id="tilt" class="slide" type="range" min="-10" max="60" step="5" value={start} aria-valuetext={`${start} degrees`} />
+  </div>
+  <pre data-message tabindex="0" aria-label="The message">{packetText(start)}</pre>
+  <figcaption>
+    <strong>Illustration, not real data.</strong> When the wrist tilts, a new message goes to the server.
+  </figcaption>
+</figure>

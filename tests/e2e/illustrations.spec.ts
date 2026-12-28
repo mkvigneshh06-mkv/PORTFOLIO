@@ -84,15 +84,16 @@ test('illustrations still work after moving between pages', async ({ page }) => 
   await page.locator('#presets [data-preset=research]').click();
   await expect(page).toHaveURL(/research/);
   await page.locator('[data-figure=bits]').scrollIntoViewIfNeeded();
-  await page.getByRole('radio', { name: '3 bits' }).check({ force: true });
+  await page.getByRole('radio', { name: '3 bits' }).check();
   await expect(page.locator('[data-figure=bits]').getByText('8 possible values')).toBeVisible();
 });
 
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
   test('illustrations are finished pictures with no dead controls', async ({ page }) => {
-    for (const path of ['/projects', '/research']) {
+    for (const [path, n] of [['/projects', 2], ['/research', 1]] as const) {
       await page.goto(path);
+      await expect(page.locator('[data-figure]')).toHaveCount(n);
       for (const f of await page.locator('[data-figure]').all()) {
         await expect(f.locator('svg').first()).toBeVisible();
         await expect(f.getByText(LABEL)).toBeVisible();
@@ -100,4 +101,23 @@ test.describe('without JavaScript', () => {
       }
     }
   });
+});
+
+test('focused controls are never hidden behind the bars', async ({ page }) => {
+  for (const path of ['/projects', '/research', '/resume', '/contact']) {
+    await ready(page, path);
+    const stops = await page.locator('main :is(a, button, input, pre[tabindex])').count();
+    await page.locator('h1').focus();
+    for (let i = 0; i < stops; i++) {
+      await page.keyboard.press('Tab');
+      await expect.poll(() => page.evaluate(() => {
+        const e = document.activeElement!;
+        if (!e.closest('main')) return true;
+        const r = e.getBoundingClientRect();
+        const sill = document.querySelector('#sill')!.getBoundingClientRect().top;
+        const top = document.querySelector('.top')!.getBoundingClientRect().bottom;
+        return r.bottom <= sill && r.top >= top ? true : `${e.outerHTML.slice(0, 80)} ${r.top}-${r.bottom} between ${top} and ${sill}`;
+      }), { message: path }).toBe(true);
+    }
+  }
 });

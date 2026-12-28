@@ -32,6 +32,17 @@ const sill = document.querySelector<HTMLElement>('#sill')!;
 const measureSill = () => root.style.setProperty('--sill-h', `${sill.offsetHeight}px`);
 new ResizeObserver(measureSill).observe(sill);
 
+const nearScreen = new IntersectionObserver(
+  (seen) => {
+    for (const e of seen) {
+      if (!e.isIntersecting) continue;
+      nearScreen.unobserve(e.target);
+      import('./ui/figures.ts').then((m) => m.startFigure(e.target as HTMLElement));
+    }
+  },
+  { rootMargin: '400px' },
+);
+
 function bindStation(id: string) {
   tuner.stop();
   const to = mainStations.find((s) => s.id === id)?.f ?? DEAD_AIR;
@@ -41,6 +52,7 @@ function bindStation(id: string) {
     if (a.dataset.preset === id) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
+  for (const f of document.querySelectorAll('[data-figure]')) nearScreen.observe(f);
   document.querySelector<HTMLElement>('[data-copy]')?.addEventListener('click', async (e) => {
     const said = document.querySelector<HTMLElement>('[data-copied]')!;
     try {
