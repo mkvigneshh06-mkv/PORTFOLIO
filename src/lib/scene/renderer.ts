@@ -243,6 +243,7 @@ export function createScene(canvas: HTMLCanvasElement, tuner: Tuner): Scene {
     const dt = last ? Math.min(gap, 60) : 16;
     last = now;
 
+    if (dirty) light();
     const zoomTo = mode === 'page' ? 1.07 : 1;
     if (awake) {
       const k = 1 - Math.exp(-dt / 130);
@@ -284,7 +285,6 @@ export function createScene(canvas: HTMLCanvasElement, tuner: Tuner): Scene {
   tuner.subscribe((s) => {
     blend = blendAt(s.freq);
     dirty = true;
-    light();
   });
   new ResizeObserver(() => resize()).observe(holder);
   new ResizeObserver(measure).observe(sill);
