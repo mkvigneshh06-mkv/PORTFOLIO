@@ -1,5 +1,6 @@
 ---
 import StationPage from '../layouts/StationPage.astro';
+import Words from '../components/Words.astro';
 import BitDepth from '../components/research/BitDepth.astro';
 import { studies, howIWork } from '../content/research.ts';
 ---
@@ -19,7 +20,7 @@ import { studies, howIWork } from '../content/research.ts';
         <div class="study-main">
         <div class="study-body">
           {s.facts.map((f) => (
-            <p>{f.text}</p>
+            <p><Words text={f.text} /></p>
           ))}
           {s.inPlainWords && (
             <p class="plain">
@@ -30,7 +31,7 @@ import { studies, howIWork } from '../content/research.ts';
         {s.baseline && (
           <figure class="baseline">
             <figcaption>
-              <strong>{s.baseline.label}</strong>
+              <strong><Words text={s.baseline.label} /></strong>
               <span>{s.baseline.note}</span>
             </figcaption>
             <dl>

@@ -143,6 +143,16 @@ html:not(.js)[data-view='page'] .tuner {
   color: var(--accent);
   font-size: 1.0625rem;
 }
+/* About 72 characters of Figtree. */
+.sheet {
+  --measure: 31em;
+}
+.sheet :is(p, li, dd, figcaption) {
+  max-width: var(--measure);
+}
+.whole {
+  white-space: nowrap;
+}
 .sheet .lead {
   font-size: clamp(1.1875rem, 2vw, 1.4375rem);
   line-height: 1.5;
@@ -162,10 +172,10 @@ html:not(.js)[data-view='page'] .tuner {
 
 /* About: a letter. */
 .page-about .sheet {
-  max-width: 820px;
+  max-width: 740px;
 }
 .letter {
-  max-width: 62ch;
+  font-size: 1.125rem;
   margin-top: 32px;
 }
 .letter > p + p {
@@ -203,7 +213,7 @@ html:not(.js)[data-view='page'] .tuner {
 }
 .chapter .lead {
   margin-top: 14px;
-  max-width: 34em;
+  max-width: var(--measure);
 }
 .chapter-body {
   display: grid;
@@ -217,9 +227,6 @@ html:not(.js)[data-view='page'] .tuner {
   counter-reset: step;
   display: grid;
   gap: 12px;
-}
-.steps li {
-  max-width: 60ch;
 }
 .onward {
   margin-top: clamp(56px, 8vw, 104px);
@@ -307,7 +314,6 @@ html:not(.js)[data-view='page'] .tuner {
   margin-top: 24px;
   display: grid;
   gap: 16px;
-  max-width: 66ch;
 }
 .study-body .plain {
   color: var(--quiet);
@@ -356,7 +362,6 @@ html:not(.js)[data-view='page'] .tuner {
   margin-top: clamp(56px, 8vw, 100px);
   padding-top: 28px;
   border-top: 1px solid var(--line);
-  max-width: 66ch;
 }
 
 @media (min-width: 1000px) {
@@ -446,6 +451,7 @@ html:not(.js)[data-view='page'] .tuner {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 0 20px;
+  align-items: baseline;
 }
 .cv-entry .when {
   color: var(--quiet);

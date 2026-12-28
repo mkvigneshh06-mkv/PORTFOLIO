@@ -1,5 +1,6 @@
 ---
 import StationPage from '../layouts/StationPage.astro';
+import Words from '../components/Words.astro';
 import { resume } from '../content/resume.ts';
 import { profile } from '../content/profile.ts';
 ---
@@ -24,11 +25,11 @@ import { profile } from '../content/profile.ts';
             <div class="cv-entry">
               <h3>{e.title}</h3>
               {e.when && <p class="when">{e.when}</p>}
-              {e.detail && <p class="detail">{e.detail}</p>}
+              {e.detail && <p class="detail"><Words text={e.detail} /></p>}
               {e.points && (
                 <ul>
                   {e.points.map((p) => (
-                    <li>{p}</li>
+                    <li><Words text={p} /></li>
                   ))}
                 </ul>
               )}

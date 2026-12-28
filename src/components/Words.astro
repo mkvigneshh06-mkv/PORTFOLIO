@@ -1,0 +1,9 @@
+---
+/** Text in which names such as Qwen2.5-3B or 240-task never break across two lines. */
+interface Props {
+  text: string;
+}
+const parts = Astro.props.text.split(/(\S*\d\S*-\S+|\S+-\S*\d\S*)/);
+---
+
+{parts.map((p, i) => (i % 2 ? <span class="whole">{p}</span> : p))}
