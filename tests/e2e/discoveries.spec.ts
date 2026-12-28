@@ -229,3 +229,52 @@ test('nothing flashes more than three times a second', async ({ page }) => {
     expect(worst, id ?? 'static').toBeLessThanOrEqual(3);
   }
 });
+
+test('the hidden stations are wired up once, even when the city loads before the rest of the page', async ({ page }) => {
+  // A slow picture holds back the browser's load event, as a slow connection would.
+  await page.route('**/slow.png', async (r) => {
+    await new Promise((go) => setTimeout(go, 2500));
+    await r.fulfill({ status: 204 });
+  });
+  await page.addInitScript(() =>
+    addEventListener('DOMContentLoaded', () => {
+      const slow = new Image();
+      slow.src = '/slow.png';
+      document.body.append(slow);
+    }));
+  await page.goto('/', { waitUntil: 'commit' });
+  await drawn(page);
+  await expect(page.locator('html[data-ready]')).toHaveCount(0);
+  await expect(page.locator('html[data-ready]')).toHaveCount(1);
+  await dialTo(page, 90.3, 'blackout');
+  await card(page, 'blackout').getByRole('button', { name: 'Lights out' }).click();
+  await expect(card(page, 'blackout').getByRole('status')).toContainText('Every light is off');
+});
+
+test('the city stays dark when the screen turns', async ({ page }) => {
+  /** Share of the lower city as bright as a lit window. Headlights count too, so it is never quite nothing. */
+  const bright = async () => {
+    await page.waitForTimeout(600);
+    return page.evaluate(() => {
+      const c = document.querySelector<HTMLCanvasElement>('#sky')!;
+      const k = c.width / c.clientWidth;
+      const d = c.getContext('2d')!.getImageData(0, 330 * k, c.width, 150 * k).data;
+      let n = 0;
+      for (let i = 0; i < d.length; i += 4) if (d[i] > 200 && d[i + 1] > 150) n++;
+      return n / (d.length / 4);
+    });
+  };
+  const start = page.viewportSize()!;
+  const turned = { width: 740, height: 700 };
+  await ready(page);
+  await page.setViewportSize(turned);
+  await dialTo(page, 90.3, 'blackout');
+  const lit = await bright();
+  await page.setViewportSize(start);
+  await expectTuned(page, 'blackout', 90.3);
+  await card(page, 'blackout').getByRole('button', { name: 'Lights out' }).click();
+  await expect(card(page, 'blackout').getByRole('status')).toContainText('Every light is off');
+  await page.setViewportSize(turned);
+  expect(await bright()).toBeLessThan(lit * 0.35);
+  await expect(card(page, 'blackout').getByRole('status')).toContainText('Every light is off');
+});

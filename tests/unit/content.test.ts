@@ -67,3 +67,7 @@ test('the public PDF is the copy that was checked for a phone number', () => {
   const recorded = readFileSync('scripts/public-pdf.sha256', 'utf8').trim();
   assert.equal(createHash('sha256').update(file).digest('hex'), recorded);
 });
+
+test('no text assumes a pronoun for Vignesh', () => {
+  assert.doesNotMatch(everything, /\b(he|him|his|she|her|hers)\b/i);
+});

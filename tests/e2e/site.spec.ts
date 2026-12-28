@@ -7,7 +7,9 @@ test('no page contacts anyone else, sets a cookie or logs a problem', async ({ p
   const outside: string[] = [];
   const problems: string[] = [];
   page.on('request', (r) => !r.url().startsWith(baseURL!) && !/^(data|blob):/.test(r.url()) && outside.push(r.url()));
-  page.on('console', (m) => ['error', 'warning'].includes(m.type()) && problems.push(m.text()));
+  // Firefox remarks on one unused character in the Krona One file. The text we show is unaffected.
+  const remark = /downloadable font: glyf: empty gid .*Krona One/;
+  page.on('console', (m) => ['error', 'warning'].includes(m.type()) && !remark.test(m.text()) && problems.push(m.text()));
   page.on('pageerror', (e) => problems.push(e.message));
   for (const path of PAGES) {
     await ready(page, path);

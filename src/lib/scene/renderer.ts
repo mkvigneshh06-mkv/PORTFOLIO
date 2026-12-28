@@ -85,6 +85,11 @@ export function createScene(canvas: HTMLCanvasElement, tuner: Tuner): Scene {
     dirty = true;
   }
 
+  function tellLights() {
+    dirty = true;
+    for (const fn of listeners) fn(plates.darkness());
+  }
+
   function resize(force = false) {
     const [w, h] = [holder.clientWidth, holder.clientHeight];
     if (!force && w === W && h === H) return;
@@ -93,6 +98,7 @@ export function createScene(canvas: HTMLCanvasElement, tuner: Tuner): Scene {
     canvas.height = Math.round(h * ratio);
     g.setTransform(ratio, 0, 0, ratio, 0, 0);
     const lights = plates?.lights;
+    const allDark = plates?.darkness() > 0.995;
     const sameCity = w === W && h === H;
     [W, H] = [w, h];
     const upright = W < 760 && H > W;
@@ -101,6 +107,8 @@ export function createScene(canvas: HTMLCanvasElement, tuner: Tuner): Scene {
     const city = buildCity({ width: W, height: cityH, seed: 11, lift });
     plates = new Plates(city, W, cityH, ratio);
     if (sameCity && lights) for (const [id, v] of lights) plates.lights.set(id, v);
+    else if (allDark) plates.setAll('off');
+    if (!sameCity && lights?.size) tellLights();
     glass.resize(W, H, TIERS[tier].drops);
     neon = city.filter((b) => b.sign).map((b, i) => ({ b, art: neonSprite(b.sign!, ratio), next: 3000 + i * 5200 }));
     cars = Array.from({ length: Math.round(12 + W / 70) }, (_, i) => ({
@@ -296,11 +304,6 @@ export function createScene(canvas: HTMLCanvasElement, tuner: Tuner): Scene {
   document.fonts?.ready.then(() => resize(true));
   resize();
   start();
-
-  const tellLights = () => {
-    dirty = true;
-    for (const fn of listeners) fn(plates.darkness());
-  };
 
   return {
     setMode(m) {

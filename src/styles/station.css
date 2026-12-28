@@ -47,7 +47,7 @@ html:not(.js)[data-view='page'] .tuner {
   font-family: var(--title);
   font-size: 1.125rem;
   line-height: 1;
-  color: var(--dark);
+  color: #1c050d;
   font-variant-numeric: tabular-nums;
 }
 [data-view='page'] .dial {
@@ -153,6 +153,9 @@ html:not(.js)[data-view='page'] .tuner {
 .whole {
   white-space: nowrap;
 }
+.sheet :is(h1, h2, h3, a, dd, pre) {
+  overflow-wrap: anywhere;
+}
 .sheet .lead {
   font-size: clamp(1.1875rem, 2vw, 1.4375rem);
   line-height: 1.5;
@@ -209,7 +212,7 @@ html:not(.js)[data-view='page'] .tuner {
   scroll-margin-top: 80px;
 }
 .chapter h2 {
-  font-size: clamp(1.375rem, 3.4vw, 2.375rem);
+  font-size: clamp(min(1.375rem, 7vw), 3.4vw, 2.375rem);
 }
 .chapter .lead {
   margin-top: 14px;
@@ -293,7 +296,7 @@ html:not(.js)[data-view='page'] .tuner {
   margin-top: clamp(64px, 9vw, 120px);
 }
 .study h2 {
-  font-size: clamp(1.3125rem, 3.7vw, 2.75rem);
+  font-size: clamp(min(1.3125rem, 7vw), 3.7vw, 2.75rem);
   line-height: 1.18;
   max-width: 22em;
 }
@@ -321,15 +324,12 @@ html:not(.js)[data-view='page'] .tuner {
 .baseline {
   margin-top: 30px;
   max-width: 40rem;
-  padding: 18px 20px;
-  border: 1px solid #ffffff2e;
-  border-radius: 4px;
 }
 .baseline figcaption {
   display: grid;
   gap: 2px;
 }
-.baseline figcaption span {
+.baseline figcaption > span {
   color: var(--quiet);
 }
 .baseline dl {
@@ -352,7 +352,13 @@ html:not(.js)[data-view='page'] .tuner {
   max-width: 40rem;
 }
 .notes div {
+  flex-wrap: wrap;
   justify-content: flex-start;
+  gap: 0 20px;
+}
+.notes dd {
+  flex: 1 1 min(10em, 100%);
+  text-wrap: balance;
 }
 .notes dt {
   flex: 0 0 6.4em;

@@ -4,7 +4,7 @@ export const profile = {
   name: 'M K Vignesh',
   shortName: 'Vignesh',
   siteDescription:
-    'M K Vignesh studies artificial intelligence and data science at Coimbatore Institute of Technology. Tune the radio to hear about his research, projects and resume.',
+    'M K Vignesh studies artificial intelligence and data science at Coimbatore Institute of Technology. Tune the radio for research, projects and a resume.',
 
   /** The About page, one paragraph per entry. */
   about: [

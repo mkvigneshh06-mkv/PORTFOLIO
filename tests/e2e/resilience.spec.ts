@@ -19,7 +19,7 @@ for (const [w, h] of [[640, 400], [320, 256], [360, 560], [320, 568], [844, 390]
       await expectTuned(page, id, f);
       const key = page.locator(`[data-card=${id}] .key`);
       await key.focus();
-      const reachable = await key.evaluate((e) => {
+      const reachable = () => key.evaluate((e) => {
         const r = e.getBoundingClientRect();
         const seen = [[0.1, 0.1], [0.9, 0.1], [0.5, 0.5], [0.1, 0.9], [0.9, 0.9]].every(([x, y]) => {
           const at = document.elementFromPoint(r.x + r.width * x, r.y + r.height * y);
@@ -27,7 +27,7 @@ for (const [w, h] of [[640, 400], [320, 256], [360, 560], [320, 568], [844, 390]
         });
         return seen && r.top >= 0 && r.bottom <= innerHeight;
       });
-      expect(reachable, id).toBe(true);
+      await expect.poll(reachable, id).toBe(true);
     }
     const boxes = await page.locator('.top > *').evaluateAll((all) =>
       all.filter((e) => e.checkVisibility()).map((e) => [e.getBoundingClientRect().left, e.getBoundingClientRect().right, e.scrollWidth - e.clientWidth]));
@@ -110,4 +110,24 @@ test.describe('automated accessibility checks', () => {
       await check(page, String(f));
     }
   });
+});
+
+test('nothing runs off the side on a small phone with text at twice the size', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const path of ['/', ...MAIN.map(([id]) => `/${id}`), '/nowhere']) {
+    await ready(page, path);
+    await page.addStyleTag({ content: 'html{font-size:200%!important}' });
+    const off = await page.evaluate(() =>
+      [...document.querySelectorAll('main *, .top *, #presets a')]
+        .filter((e) => e.checkVisibility({ visibilityProperty: true }) && !e.closest('svg, .word'))
+        .filter((e) => {
+          const range = document.createRange();
+          range.selectNodeContents(e);
+          // The sound switch keeps its words for screen readers only at this width.
+          if (e.matches('.sound')) return e.getBoundingClientRect().right > innerWidth;
+          return Math.max(e.getBoundingClientRect().right, range.getBoundingClientRect().right) > innerWidth + 1;
+        })
+        .map((e) => `${e.localName}.${e.className} ${e.textContent!.trim().slice(0, 24)}`));
+    expect.soft(off, path).toEqual([]);
+  }
 });

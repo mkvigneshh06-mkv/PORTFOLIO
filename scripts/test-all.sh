@@ -5,8 +5,10 @@ out=$(mktemp -d)
 declare -A pid
 npm test --silent > "$out/unit" 2>&1 & pid[unit]=$!
 npx astro check > "$out/types" 2>&1 & pid[types]=$!
+# The slower browsers get more workers, so all four finish at about the same time.
+declare -A workers=([chrome]=3 [phone]=3 [firefox]=5 [webkit]=4)
 for b in chrome phone firefox webkit; do
-  npx playwright test --project=$b --workers=3 --output="test-results/$b" "$@" > "$out/$b" 2>&1 & pid[$b]=$!
+  npx playwright test --project=$b --workers=${workers[$b]} --output="test-results/$b" "$@" > "$out/$b" 2>&1 & pid[$b]=$!
 done
 bad=0
 for k in unit types chrome phone firefox webkit; do

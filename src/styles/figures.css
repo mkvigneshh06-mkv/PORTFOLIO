@@ -12,6 +12,9 @@
 .jar-key {
   color: var(--quiet);
 }
+.figure figcaption {
+  text-wrap: pretty;
+}
 .figure figcaption strong {
   color: var(--on);
 }
@@ -90,7 +93,7 @@
 .figure .packet-fold { fill: none; stroke: #a7604a; stroke-width: 3; stroke-linejoin: round; }
 .figure pre {
   padding: 14px 16px;
-  overflow-x: auto;
+  white-space: pre-wrap;
   border-radius: 4px;
   background: #2d0c2f;
   font: 500 0.9375rem/1.55 ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace;

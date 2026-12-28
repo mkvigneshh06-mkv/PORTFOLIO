@@ -10,14 +10,14 @@ export const stationCopy: StationCopy[] = [
     body: 'I’m Vignesh, a B.Tech student in AI and data science at Coimbatore Institute of Technology. You’re listening to my portfolio. Turn the dial and the night moves on.',
     action: 'Read about me',
     description:
-      'M K Vignesh is a B.Tech student in Artificial Intelligence and Data Science at Coimbatore Institute of Technology, running two studies of his own.',
+      'M K Vignesh is a B.Tech student in Artificial Intelligence and Data Science at Coimbatore Institute of Technology, running two independent studies.',
   },
   {
     id: 'projects',
     name: 'Projects',
     time: 'Midnight',
     title: 'Things I’ve built',
-    body: 'A wearable health monitor and a nutrition app, with a door through to my research.',
+    body: 'A wearable health monitor and a nutrition app. Each has a small illustration you can play with.',
     action: 'See the projects',
     description:
       'Two projects by M K Vignesh: Cardio-SOS, a wearable health monitor, and Know Your Nutrients, a nutrition app. How each one works.',
@@ -48,7 +48,7 @@ export const stationCopy: StationCopy[] = [
     title: 'You made it to morning',
     body: 'Thanks for staying up. Say hello before you go.',
     action: 'Get in touch',
-    description: 'Email M K Vignesh, or find him on LinkedIn and GitHub.',
+    description: 'How to reach M K Vignesh: email, LinkedIn and GitHub.',
   },
 ];
 

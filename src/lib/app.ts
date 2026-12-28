@@ -30,7 +30,7 @@ const DEAD_AIR = 103.5;
 let scene: Scene | null = null;
 let discoveries: typeof import('./ui/discoveries.ts') | null = null;
 let unbind: () => void = () => {};
-let unbindFound: () => void = () => {};
+let unbindFound: (() => void) | null = null;
 let visits = 0;
 let direction = 'load';
 
@@ -70,9 +70,9 @@ function bindStation(id: string) {
   });
 }
 
-/** The hidden stations. They need the scene, so they start once it has. */
+/** The hidden stations need the scene. Either it or the page can be ready first, so both ask, and only one may win. */
 function bindFound() {
-  if (root.dataset.view === 'home' && scene && discoveries) unbindFound = discoveries.bindDiscoveries(tuner, scene, sound);
+  if (!unbindFound && root.dataset.view === 'home' && scene && discoveries) unbindFound = discoveries.bindDiscoveries(tuner, scene, sound);
 }
 
 function bindPage() {
@@ -94,8 +94,9 @@ document.addEventListener('astro:before-preparation', (e) => {
 });
 document.addEventListener('astro:before-swap', () => {
   unbind();
-  unbindFound();
-  unbind = unbindFound = () => {};
+  unbindFound?.();
+  unbindFound = null;
+  unbind = () => {};
 });
 // The swap clears everything we wrote on <html>, so write it again before the new page is painted.
 document.addEventListener('astro:after-swap', () => {
