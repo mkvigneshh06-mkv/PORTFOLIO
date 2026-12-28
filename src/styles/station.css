@@ -559,10 +559,8 @@ main {
   animation-duration: 0.45s;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
-/* The window is live on both sides, so show it once instead of fading it into itself. */
-::view-transition-group(scene) {
-  z-index: -1;
-}
+/* The window is live on both sides, so show it once instead of fading it into itself.
+   It is painted over the page's own dark backing and under everything else. */
 ::view-transition-old(scene) {
   display: none;
 }
@@ -580,11 +578,13 @@ main {
 ::view-transition-image-pair(radio) {
   overflow: clip;
 }
+/* Both radios keep their own size while the case shrinks or grows around them. */
 ::view-transition-old(radio),
 ::view-transition-new(radio) {
   height: 100%;
-  object-fit: cover;
+  object-fit: none;
   object-position: top;
+  animation-duration: 0.22s;
 }
 ::view-transition-old(content) {
   animation: sink 0.2s ease-in both;

@@ -156,3 +156,49 @@ test('changing your mind mid-transition is safe', async ({ page }) => {
   await expect(page.locator('[data-card=research] .key')).toBeVisible();
   expect(crashed).toBe(false);
 });
+
+test('the city stays in the window while a page opens', async ({ page, browser }) => {
+  // Freeze the transition halfway, then look at the sky above the page.
+  await page.addInitScript(() => {
+    const start = document.startViewTransition?.bind(document);
+    if (!start) return;
+    document.startViewTransition = ((update: () => void) => {
+      const t = start(update);
+      t.ready.then(() => {
+        for (const a of document.getAnimations()) {
+          if (!(a.effect as KeyframeEffect).pseudoElement?.startsWith('::view-transition')) continue;
+          a.pause();
+          a.currentTime = 200;
+        }
+        document.documentElement.dataset.frozen = '';
+      });
+      return t;
+    }) as typeof document.startViewTransition;
+  });
+  await ready(page);
+  await expect(page.locator('#scene[data-drawn]')).toHaveCount(1);
+  const can = await page.evaluate(() => !!document.startViewTransition && !navigator.vendor.startsWith('Apple'));
+  test.skip(!can, 'this browser has no view transitions here');
+  await page.waitForTimeout(900);
+  const { width } = page.viewportSize()!;
+  const clip = { x: 0, y: 66, width: Math.min(width, 900), height: 16 };
+  const reader = await browser.newPage();
+  const brightness = async () => {
+    const png = (await page.screenshot({ clip })).toString('base64');
+    return reader.evaluate(async (data) => {
+      const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
+      const pen = new OffscreenCanvas(image.width, image.height).getContext('2d')!;
+      pen.drawImage(image, 0, 0);
+      const { data: px } = pen.getImageData(0, 0, image.width, image.height);
+      let sum = 0;
+      for (let i = 0; i < px.length; i += 4) sum += px[i] + px[i + 1] + px[i + 2];
+      return sum / (px.length / 4) / 3;
+    }, png);
+  };
+  const before = await brightness();
+  await page.locator('[data-card=about] .key').click({ noWaitAfter: true });
+  await expect(page.locator('html[data-frozen]')).toHaveCount(1);
+  const during = await brightness();
+  await reader.close();
+  expect(during).toBeGreaterThan(before * 0.8);
+});
