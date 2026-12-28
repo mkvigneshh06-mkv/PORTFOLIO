@@ -9,7 +9,7 @@ export const projects: Project[] = [
       source: 'resume',
     },
     problem: {
-      text: 'Body readings only help in an emergency if someone else can see them. I wanted heart readings, movement and location to reach a person who isn’t in the room.',
+      text: 'You can’t see how someone is doing from another place. The aim was to let heart readings, movement and location be followed from far away.',
       source: 'writeup',
     },
     how: [
@@ -36,7 +36,7 @@ export const projects: Project[] = [
       source: 'resume',
     },
     problem: {
-      text: 'It’s hard to look at a day of meals and tell which nutrients you’re short of. It’s harder still to know when you’ve had too much of one.',
+      text: 'A plate of food doesn’t list its nutrients. The aim was to show people what they may be short of, and what they may be getting too much of.',
       source: 'writeup',
     },
     how: [
