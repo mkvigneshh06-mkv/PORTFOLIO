@@ -34,8 +34,6 @@ The letter on the About page is in `src/pages/about.astro`.
 
 Each fact in `projects.ts` and `research.ts` has a `source` note saying where it came from. Keep it up to date. Visitors never see it.
 
-`CONTENT-TODO.md` lists the details that are still missing.
-
 ### Replace the resume PDF
 
 The public PDF must not contain your phone number. This makes a clean public copy from a private one:
@@ -105,6 +103,5 @@ The site expects to be at the root of its address, not in a subfolder.
 - `src/lib/audio`: the theme and how each station changes its mix.
 - `src/lib/ui`: connects the page to the parts above.
 - `DESIGN.md`: colours, type and rules for new work.
-- `docs/superpowers`: the original design and build plan.
 
 There are three stations the site doesn't mention. They are described in the design document.
