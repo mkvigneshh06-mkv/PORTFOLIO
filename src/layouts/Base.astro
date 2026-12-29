@@ -23,7 +23,7 @@ const share = new URL('/og.png', Astro.site);
 ---
 
 <!doctype html>
-<html lang="en" transition:animate="none" data-view={view} data-station={station}>
+<html lang="en" transition:animate="none" data-view={view} data-station={station} data-folded={view === 'page' ? '' : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -49,14 +49,19 @@ const share = new URL('/og.png', Astro.site);
     <link rel="preload" href="/fonts/krona-one.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin />
     <script is:inline>
-      document.documentElement.classList.add('js');
+      // With scripts, pages start with the whole radio. fold.ts turns it into the bar.
+      const prepare = (root) => {
+        root.classList.add('js');
+        delete root.dataset.folded;
+      };
+      prepare(document.documentElement);
       // Safari's engine: page transitions that follow each other quickly crashed the tab in testing
       // (Playwright WebKit, December 2026), so it gets a plain CSS entrance instead. See station.css.
       const plain = navigator.vendor.startsWith('Apple');
       if (plain) document.startViewTransition = undefined;
       // Mark the next page before it goes in, so it has its full height when the scroll is restored.
       document.addEventListener('astro:before-swap', (e) => {
-        e.newDocument.documentElement.classList.add('js');
+        prepare(e.newDocument.documentElement);
         if (plain) e.newDocument.documentElement.classList.add('arriving');
       });
     </script>

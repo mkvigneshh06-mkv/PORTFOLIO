@@ -5,14 +5,16 @@ out=$(mktemp -d)
 declare -A pid
 npm test --silent > "$out/unit" 2>&1 & pid[unit]=$!
 npx astro check > "$out/types" 2>&1 & pid[types]=$!
-# Three browsers run together. WebKit is the heaviest and times out when it shares, so it waits its turn.
-declare -A workers=([chrome]=3 [phone]=3 [firefox]=5 [webkit]=4)
+# The two Chrome sizes run together. Firefox and WebKit time out when they share the machine, so each takes a turn.
+declare -A workers=([chrome]=4 [phone]=4 [firefox]=5 [webkit]=4)
 start() {
   local b=$1; shift
   npx playwright test --project=$b --workers=${workers[$b]} --output="test-results/$b" "$@" > "$out/$b" 2>&1 & pid[$b]=$!
 }
-for b in chrome phone firefox; do start $b "$@"; done
-wait "${pid[chrome]}" "${pid[phone]}" "${pid[firefox]}"
+start chrome "$@"; start phone "$@"
+wait "${pid[chrome]}" "${pid[phone]}"
+start firefox "$@"
+wait "${pid[firefox]}"
 start webkit "$@"
 bad=0
 for k in unit types chrome phone firefox webkit; do

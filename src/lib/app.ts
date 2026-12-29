@@ -3,6 +3,8 @@ import { mainStations } from './tuning/stations.ts';
 import { createTuner } from './tuning/tuner.ts';
 import type { Scene } from './scene/renderer.ts';
 import { bindHome, presetLinks, showCard } from './ui/home.ts';
+import { fold, keepFocusClear } from './ui/fold.ts';
+import { openWhenTuned } from './ui/open-station.ts';
 import { bindRadio } from './ui/radio.ts';
 import { createSound } from './ui/sound.ts';
 
@@ -42,6 +44,7 @@ let bound = false;
 let visits = 0;
 let direction = 'load';
 
+const tune = document.querySelector<HTMLInputElement>('#tune')!;
 const sill = document.querySelector<HTMLElement>('#sill')!;
 const measureSill = () => root.style.setProperty('--sill-h', `${sill.offsetHeight}px`);
 new ResizeObserver(measureSill).observe(sill);
@@ -51,7 +54,7 @@ const nearScreen = new IntersectionObserver(
     for (const e of seen) {
       if (!e.isIntersecting) continue;
       nearScreen.unobserve(e.target);
-      import('./ui/figures.ts').then((m) => m.startFigure(e.target as HTMLElement));
+      import('./ui/figures.ts').then((m) => m.startFigure(e.target as HTMLElement), () => {}); // Without it, the drawing just stays still.
     }
   },
   { rootMargin: '400px' },
@@ -66,6 +69,9 @@ function bindStation(id: string) {
     if (a.dataset.preset === id) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
+  // The glide to this station carries on if the visitor leaves early.
+  unbind = openWhenTuned(tuner, id);
+  tune.setAttribute('aria-description', 'Resting on another station opens its page.');
   for (const f of document.querySelectorAll('[data-figure]')) nearScreen.observe(f);
   document.querySelector<HTMLElement>('[data-copy]')?.addEventListener('click', async (e) => {
     const said = document.querySelector<HTMLElement>('[data-copied]')!;
@@ -101,15 +107,19 @@ function bindPage() {
   bound = true;
   const home = root.dataset.view === 'home';
   const back = direction === 'traverse' || (visits === 0 && scrollY > 2);
-  if (home) unbind = bindHome(tuner, back);
-  else bindStation(root.dataset.station!);
+  if (home) {
+    tune.removeAttribute('aria-description');
+    unbind = bindHome(tuner, back);
+  } else bindStation(root.dataset.station!);
+  fold(false);
   scene?.setMode(home ? 'home' : 'page');
   if (visits++ > 0 && !location.hash) {
     if (home) {
       const [leave, stopWaiting] = [unbind, focusCard()];
       unbind = () => (stopWaiting(), leave());
     }
-    else document.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
+    // Someone who tuned here with the dial can carry on tuning.
+    else if (document.activeElement !== tune) document.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
   }
   bindFound();
   root.dataset.ready = '';
@@ -128,12 +138,15 @@ document.addEventListener('astro:before-swap', () => {
 // The swap clears everything we wrote on <html>, so write it again before the new page is painted.
 document.addEventListener('astro:after-swap', () => {
   sound.paint();
+  fold(false);
   measureSill();
   if (root.dataset.view === 'home') showCard(tuner.get());
   scene?.relight();
   scene?.setMode(root.dataset.view === 'home' ? 'home' : 'page');
 });
 document.addEventListener('astro:page-load', bindPage);
+document.addEventListener('focusin', keepFocusClear);
+addEventListener('scroll', () => fold(bound && !still.matches), { passive: true });
 
 /** Places where a pointer means something else than touching the window. */
 const furniture = 'a, button, input, .card, .radio, .sheet, .top';

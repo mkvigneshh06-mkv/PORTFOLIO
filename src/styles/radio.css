@@ -3,7 +3,16 @@
   position: relative;
   z-index: 4;
   padding: 0 var(--gutter) max(16px, env(safe-area-inset-bottom));
+  border-top: 6px solid transparent;
+}
+/* The wood is its own layer, so it can slide away when the radio folds. */
+.sill::before {
+  content: '';
+  position: absolute;
+  z-index: -3;
+  inset: -6px 0 0;
   border-top: 6px solid color-mix(in srgb, #5b2437 72%, var(--rim));
+  transition: translate 0.34s var(--ease);
   background:
     radial-gradient(60% 34px at 50% 0, color-mix(in srgb, var(--rim) calc(var(--glow) * 60%), transparent), transparent),
     repeating-linear-gradient(91deg, #0000 0 38px, #0000001f 39px 40px, #0000 41px 97px),
@@ -229,8 +238,11 @@
   stroke: color-mix(in srgb, #fff 40%, var(--rim));
   opacity: calc(0.35 + var(--glow) * 0.6);
 }
+.js :is(.grille, .knob, .aerial) {
+  transition: opacity 0.2s, visibility 0.2s, transform 0.3s var(--ease);
+}
 
-.js[data-view='home'] .sill {
+.js .sill {
   position: fixed;
   inset: auto 0 0;
 }
@@ -287,8 +299,13 @@
   }
 }
 
-/* A phone on its side: card on the left, radio on the right. */
+/* A phone on its side: card on the left, radio on the right. Pages keep it full width. */
 @media (max-height: 480px) and (min-width: 560px) {
+  .js[data-view='page']:not([data-folded]) .radio {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: -20px;
+    padding: 10px 14px 12px;
+  }
   .js[data-view='home'] .radio {
     width: 54%;
     max-width: 560px;
@@ -296,9 +313,9 @@
     grid-template-columns: minmax(0, 1fr);
     padding: 12px 14px 14px;
   }
-  .js[data-view='home'] .grille,
-  .js[data-view='home'] .knob,
-  .js[data-view='home'] .aerial {
+  .js .radio .grille,
+  .js .radio .knob,
+  .js .radio .aerial {
     display: none;
   }
   .dial {
@@ -324,23 +341,23 @@
 
 /* A very small window, such as a page zoomed to 400%: a bare dial, so the card has somewhere to go. */
 @media (max-height: 480px) and (max-width: 559px) {
-  .js[data-view='home'] .radio {
+  .js:not([data-folded]) .radio {
     margin-top: 0;
     padding: 8px 10px 10px;
   }
-  .js[data-view='home'] .dial {
+  .js:not([data-folded]) .dial {
     height: 26px;
   }
-  .js[data-view='home'] .dial-print span {
+  .js:not([data-folded]) .dial-print span {
     display: none;
   }
-  .js[data-view='home'] .dial-print i {
+  .js:not([data-folded]) .dial-print i {
     top: 6px;
   }
-  .js[data-view='home'] .ticks {
+  .js:not([data-folded]) .ticks {
     height: 9px;
   }
-  .js[data-view='home'] .presets {
+  .js:not([data-folded]) .presets {
     margin-top: 6px;
   }
 }

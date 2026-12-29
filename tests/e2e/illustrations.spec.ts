@@ -114,9 +114,9 @@ test('focused controls are never hidden behind the bars', async ({ page }) => {
         const e = document.activeElement!;
         if (!e.closest('main')) return true;
         const r = e.getBoundingClientRect();
-        const sill = document.querySelector('#sill')!.getBoundingClientRect().top;
+        const sill = document.querySelector('#radio')!.getBoundingClientRect().top;
         const top = document.querySelector('.top')!.getBoundingClientRect().bottom;
-        return r.bottom <= sill && r.top >= top ? true : `${e.outerHTML.slice(0, 80)} ${r.top}-${r.bottom} between ${top} and ${sill}`;
+        return r.bottom <= sill - 4 && r.top >= top ? true : `${e.outerHTML.slice(0, 80)} ${r.top}-${r.bottom} between ${top} and ${sill}`;
       }), { message: path }).toBe(true);
     }
   }

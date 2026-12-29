@@ -79,7 +79,7 @@ The mood is late-night synth: lonely but warm. It comes from light and colour. I
 - Coral belongs to the radio. Only small lit things borrow it: beat pads, the wrist device, selected text.
 - The hour decides the colours, not the page.
 - The radio looks and moves like an object: keys go down, the knob turns, the dial glows.
-- Reading pages are calm. The radio folds into a slim bar and the city waits outside.
+- Reading pages are calm. Each opens with the whole radio, which folds into a slim bar on the first scroll.
 
 ## Colors
 
@@ -149,7 +149,7 @@ Corners are 4 to 5px on paper and keys. The radio's case is rounder. Circles are
 - **Focus**: a 3px outline in cream, or dark on light pages.
 - **Illustrations**: always labelled "Illustration, not real data."
 
-**Motion.** The one big moment is opening a station: the radio folds down while the city stays still. Easing is `cubic-bezier(0.16, 1, 0.3, 1)`. With reduced motion, everything jumps straight to the result.
+**Motion.** The one big moment is opening a station: the page rises over the city while the radio stays put. Scrolling then folds the radio into a bar, piece by piece, and the top of the page opens it again. Easing is `cubic-bezier(0.16, 1, 0.3, 1)`. With reduced motion, everything jumps straight to the result.
 
 ## Do's and Don'ts
 

@@ -14,6 +14,8 @@ test('no page contacts anyone else, sets a cookie or logs a problem', async ({ p
   for (const path of PAGES) {
     await ready(page, path);
     await expect(page.locator('#scene[data-drawn]')).toHaveCount(1);
+    // Let downloads finish: Firefox reports one that is cut off by leaving.
+    await page.waitForLoadState('networkidle');
   }
   expect(outside).toEqual([]);
   expect(problems).toEqual([]);

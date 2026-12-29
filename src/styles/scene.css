@@ -35,7 +35,7 @@
   width: 100%;
   height: 72%;
 }
-.js[data-view='home'] .skyline {
+.js .skyline {
   bottom: 200px;
   height: 62%;
 }
