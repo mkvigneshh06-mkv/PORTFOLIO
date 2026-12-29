@@ -85,13 +85,19 @@ Other useful scripts, run while `npx astro preview --port 4329` is open:
 
 The build is a folder of plain files, `dist`. Any static host works.
 
+### On Vercel
+
+Import the GitHub repository. `vercel.json` holds the settings, and the site picks up its address from Vercel, so there is nothing to fill in. Every push to `main` then updates the live site. If you add your own domain, set `SITE_URL` to it in the project's environment variables.
+
+### Anywhere else
+
 1. Set the site's address, then build. Links in the sitemap and share previews need it.
 
    ```powershell
    $env:SITE_URL = "https://your-address.example"; npm run build
    ```
 
-2. Upload the contents of `dist`. On Cloudflare Pages, Netlify or Vercel, use `npm run build` as the build command, `dist` as the output folder, and add `SITE_URL` to the environment settings.
+2. Upload the contents of `dist`. On Cloudflare Pages or Netlify, use `npm run build` as the build command, `dist` as the output folder, and add `SITE_URL` to the environment settings.
 3. Set the host's "page not found" page to `404.html` if it doesn't pick it up by itself.
 
 The site expects to be at the root of its address, not in a subfolder.
